@@ -1,7 +1,8 @@
-//! api-contracts crate placeholder implementation.
+// 导出生成的 Proto 代码
+pub mod generated;
 
-#![allow(dead_code)]
+// 手写 DTO
+pub mod dtos;
 
-pub fn placeholder() {
-    // Placeholder function - to be implemented
-}
+#[cfg(test)]
+mod tests;

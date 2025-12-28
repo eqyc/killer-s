@@ -3,16 +3,20 @@ name = "integration"
 version.workspace = true
 edition.workspace = true
 
-license.workspace = true
-authors.workspace = true
-repository.workspace = true
-description.workspace = true
-publish = false
 [dependencies]
-serde = { workspace = true, optional = true }
-thiserror = { workspace = true, optional = true }
-tracing = { workspace = true, optional = true }
+async-trait = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+reqwest = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tower = { workspace = true, features = ["retry", "timeout", "buffer", "limit"] }
+tracing = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+url = "2.5"
 
-[features]
-default = []
-full = ["dep:serde", "dep:thiserror", "dep:tracing"]
+[dev-dependencies]
+testing-utils = { path = "../testing-utils" }
+axum = { workspace = true }

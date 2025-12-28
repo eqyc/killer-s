@@ -87,11 +87,53 @@ make run-gateway
 
 ---
 
-## 7. ❌ 常见问题 (Troubleshooting)
+## 9. 灰度发布与回滚预案 (Gray Release & Rollback)
 
-*   **Kafka 连接失败**: 检查 `make docker-status`，确认 Kafka 容器 `healthy`。
-*   **数据库锁死**: 尝试 `make docker-restart` 重启容器。
-*   **端口冲突**: 检查 `.env` 文件中的端口配置。
+为确保生产环境稳定性，所有重大变更需遵循以下灰度与回滚策略。
+
+### 9.1 灰度发布 (Canary Release)
+我们使用 Kubernetes Ingress Controller (如 Nginx 或 Istio) 的流量权重功能进行灰度发布。
+
+1.  **部署 Canary 版本**:
+    使用 Helm 部署新版本，但在 `values.yaml` 中设置独立的标识（如 `track: canary`）。
+    ```bash
+    helm upgrade --install erp-service-canary ./charts/erp-service \
+      --set image.tag=v2.0.0-rc1 \
+      --set ingress.canary.enabled=true \
+      --set ingress.canary.weight=5
+    ```
+
+2.  **流量切分**:
+    初始配置将 5% 的流量导向 Canary 版本。观察 Metrics (错误率、延迟) 和 Logs。
+    
+3.  **逐步提升**:
+    如果 15分钟内无异常，提升权重至 20% -> 50% -> 100%。
+
+### 9.2 回滚预案 (Rollback Plan)
+一旦发现严重故障（如错误率飙升 > 1% 或 核心业务流程中断），立即执行回滚。
+
+1.  **切断 Canary 流量**:
+    最快的方式是将 Canary Ingress 权重置为 0。
+    ```bash
+    kubectl patch ingress erp-service-canary -p '{"metadata":{"annotations":{"nginx.ingress.kubernetes.io/canary-weight": "0"}}}'
+    ```
+
+2.  **Helm 回滚**:
+    如果全量发布后发现问题，使用 Helm 回滚到上一个稳定版本。
+    ```bash
+    helm rollback erp-service [REVISION]
+    ```
+
+3.  **数据回滚**:
+    *注意：涉及数据库 Schema 变更的回滚需极度谨慎。*
+    *   **向前兼容**: 推荐数据库变更始终向前兼容（如只增列，不删列）。
+    *   **Down Migration**: 如果必须回滚 Schema，使用 `sqlx migrate revert`，但需确保无数据丢失风险。
+
+### 9.3 熔断与降级
+服务内部集成了 `tower` 中间件，配置了自动熔断机制。
+*   当错误率超过阈值（默认 25%）时，断路器打开，直接拒绝请求以保护下游。
+*   客户端（API Gateway）应处理 `503 Service Unavailable` 并返回友好的降级响应。
+
 
 ---
 *Last Updated: 2025-12-27*

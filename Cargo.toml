@@ -23,12 +23,15 @@ description = "Rust 微服务 KILLER 系统"
 [workspace.dependencies]
 # 核心异步与 Web/RPC
 tokio = { version = "1.48.0", features = ["full"] }  # 异步运行时（最新稳定）
-axum = { version = "0.8", features = ["tokio", "tracing", "json"] }  # Web 框架（0.8.x 系列最新）
-tonic = { version = "0.14", features = ["transport", "gzip", "tls-webpki-roots"] }  # gRPC（最新）
+axum = { version = "0.7", features = ["tokio", "tracing", "json"] }  # Web 框架（降级以匹配 ecosystem）
+tonic = { version = "0.12.3", features = ["transport", "gzip", "tls-webpki-roots"] }  # gRPC
 
 # Proto 管理与代码生成
 prost = "0.13"  # Protobuf 序列化（tonic 依赖）
-tonic-build = "0.14.2"  # 编译时 Proto 生成
+tonic-build = "0.12.3"  # 编译时 Proto 生成
+glob = "0.3"  # 文件路径匹配
+protobuf-src = "2.1"  # Protobuf 源码工具
+tempfile = "3.10"  # 临时目录
 
 # 数据库
 sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "macros", "migrate", "uuid", "chrono", "json"] }  # PostgreSQL 驱动（最新稳定 0.8.x）
@@ -64,6 +67,10 @@ tokio-cron-scheduler = "0.11"
 testcontainers = "0.18"  # 集成测试容器支持
 anyhow = "1.0"
 thiserror = "1.0"
+clap = { version = "4.5", features = ["derive", "env"] } # 命令行参数解析
+async-trait = "0.1"  # 异步 Trait 支持
+reqwest = { version = "0.12", features = ["json", "rustls-tls"] }  # HTTP 客户端
+rust_decimal = { version = "1.33", features = ["serde-with-str"] }  # 高精度十进制数运算
 
 # 其他常用
 uuid = { version = "1.10", features = ["v4", "serde"] }
