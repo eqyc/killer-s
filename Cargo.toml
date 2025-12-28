@@ -66,7 +66,7 @@ tokio-cron-scheduler = "0.11"
 # 测试与工具
 testcontainers = "0.18"  # 集成测试容器支持
 anyhow = "1.0"
-thiserror = "1.0"
+thiserror = "2.0"
 clap = { version = "4.5", features = ["derive", "env"] } # 命令行参数解析
 async-trait = "0.1"  # 异步 Trait 支持
 reqwest = { version = "0.12", features = ["json", "rustls-tls"] }  # HTTP 客户端
