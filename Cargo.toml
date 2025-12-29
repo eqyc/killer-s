@@ -23,7 +23,7 @@ description = "Rust 微服务 KILLER 系统"
 [workspace.dependencies]
 # 核心异步与 Web/RPC
 tokio = { version = "1.48.0", features = ["full"] }  # 异步运行时（最新稳定）
-axum = { version = "0.7", features = ["tokio", "tracing", "json"] }  # Web 框架（降级以匹配 ecosystem）
+axum = { version = "0.8", features = ["tokio", "tracing", "json"] }  # Web 框架（降级以匹配 ecosystem）
 tonic = { version = "0.12.3", features = ["transport", "gzip", "tls-webpki-roots"] }  # gRPC
 
 # Proto 管理与代码生成
