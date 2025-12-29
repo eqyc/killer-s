@@ -27,7 +27,7 @@ axum = { version = "0.7", features = ["tokio", "tracing", "json"] }  # Web 框�
 tonic = { version = "0.12.3", features = ["transport", "gzip", "tls-webpki-roots"] }  # gRPC
 
 # Proto 管理与代码生成
-prost = "0.13"  # Protobuf 序列化（tonic 依赖）
+prost = "0.14"  # Protobuf 序列化（tonic 依赖）
 tonic-build = "0.12.3"  # 编译时 Proto 生成
 glob = "0.3"  # 文件路径匹配
 protobuf-src = "2.1"  # Protobuf 源码工具
