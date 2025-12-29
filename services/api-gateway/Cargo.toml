@@ -9,7 +9,7 @@ axum = { workspace = true, features = ["macros"] }
 axum-extra = { version = "0.9", features = ["typed-header"] }
 tower = { workspace = true, features = ["util", "timeout", "limit", "load-shed", "steer"] }
 tower-http = { version = "0.5", features = ["trace", "cors", "set-header", "sensitive-headers", "propagate-header", "catch-panic"] }
-tower_governor = "0.4"
+tower_governor = "0.8"
 
 # 核心依赖
 tokio = { workspace = true, features = ["full"] }
