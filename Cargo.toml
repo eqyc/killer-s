@@ -28,6 +28,7 @@ tonic = { version = "0.12.3", features = ["transport", "gzip", "tls-webpki-roots
 
 # Proto 管理与代码生成
 prost = "0.13"  # Protobuf 序列化（tonic 依赖）
+prost-types = "0.13"  # Protobuf well-known types（Timestamp 等）
 tonic-build = "0.12.3"  # 编译时 Proto 生成
 glob = "0.3"  # 文件路径匹配
 protobuf-src = "2.1"  # Protobuf 源码工具

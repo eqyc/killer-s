@@ -1,10 +1,122 @@
 syntax = "proto3";
 package killer.common.v1;
 
-message PlaceholderRequest {
-  string id = 1;
+import "google/protobuf/timestamp.proto";
+
+// ============================================================================
+// Pagination
+// ============================================================================
+
+message PageRequest {
+  int32 page = 1;       // Page number (1-based)
+  int32 page_size = 2;  // Items per page (default: 20, max: 100)
 }
 
-message PlaceholderResponse {
-  string message = 1;
+message PageResponse {
+  int32 total_count = 1;   // Total number of items
+  int32 total_pages = 2;   // Total number of pages
+  int32 current_page = 3;  // Current page number
+  int32 page_size = 4;     // Items per page
+}
+
+// ============================================================================
+// Address
+// ============================================================================
+
+message Address {
+  string id = 1;                        // Address ID
+  AddressType type = 2;                 // Address type
+  string street = 3;                    // Street name
+  string house_number = 4;              // House/Building number
+  string postal_code = 5;               // Postal/ZIP code
+  string city = 6;                      // City
+  string region = 7;                    // State/Province/Region
+  string country_code = 8;              // ISO 3166-1 alpha-2 country code
+  bool is_default = 9;                  // Is default address
+  google.protobuf.Timestamp valid_from = 10;
+  google.protobuf.Timestamp valid_to = 11;
+}
+
+enum AddressType {
+  ADDRESS_TYPE_UNSPECIFIED = 0;
+  ADDRESS_TYPE_BILLING = 1;
+  ADDRESS_TYPE_SHIPPING = 2;
+  ADDRESS_TYPE_REGISTERED = 3;
+  ADDRESS_TYPE_CORRESPONDENCE = 4;
+}
+
+// ============================================================================
+// Contact Information
+// ============================================================================
+
+message ContactInfo {
+  string id = 1;
+  ContactType type = 2;
+  string value = 3;                     // Phone number, email, etc.
+  bool is_primary = 4;
+  string description = 5;               // Optional description
+}
+
+enum ContactType {
+  CONTACT_TYPE_UNSPECIFIED = 0;
+  CONTACT_TYPE_PHONE = 1;
+  CONTACT_TYPE_MOBILE = 2;
+  CONTACT_TYPE_FAX = 3;
+  CONTACT_TYPE_EMAIL = 4;
+  CONTACT_TYPE_WEBSITE = 5;
+}
+
+// ============================================================================
+// Bank Account
+// ============================================================================
+
+message BankAccount {
+  string id = 1;
+  string bank_code = 2;                 // Bank identifier (SWIFT/BIC)
+  string bank_name = 3;
+  string account_number = 4;
+  string iban = 5;                      // International Bank Account Number
+  string currency_code = 6;             // ISO 4217 currency code
+  string account_holder = 7;
+  bool is_default = 8;
+  google.protobuf.Timestamp valid_from = 9;
+  google.protobuf.Timestamp valid_to = 10;
+}
+
+// ============================================================================
+// Money
+// ============================================================================
+
+message Money {
+  string amount = 1;                    // Decimal as string for precision
+  string currency_code = 2;             // ISO 4217 currency code
+}
+
+// ============================================================================
+// Quantity
+// ============================================================================
+
+message Quantity {
+  string value = 1;                     // Decimal as string for precision
+  string unit = 2;                      // Unit of measure
+}
+
+// ============================================================================
+// Audit Fields
+// ============================================================================
+
+message AuditInfo {
+  string created_by = 1;
+  google.protobuf.Timestamp created_at = 2;
+  string updated_by = 3;
+  google.protobuf.Timestamp updated_at = 4;
+}
+
+// ============================================================================
+// Multi-Tenant Support
+// ============================================================================
+
+message TenantContext {
+  string tenant_id = 1;                 // Mandant/Client ID
+  string company_code = 2;              // Company code within tenant
 }

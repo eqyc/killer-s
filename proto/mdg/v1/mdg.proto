@@ -1,10 +1,398 @@
 syntax = "proto3";
 package killer.mdg.v1;
 
-message PlaceholderRequest {
-  string id = 1;
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/field_mask.proto";
+import "common/v1/common.proto";
+
+// ============================================================================
+// Business Partner - Core Entity
+// ============================================================================
+
+message BusinessPartner {
+  string id = 1;                                      // Unique BP ID (UUID)
+  string bp_number = 2;                               // Human-readable BP number
+  BusinessPartnerCategory category = 3;              // Organization or Person
+  BusinessPartnerStatus status = 4;
+
+  // Organization-specific fields
+  OrganizationData organization = 5;
+
+  // Person-specific fields
+  PersonData person = 6;
+
+  // Roles this BP plays (can have multiple)
+  repeated BusinessPartnerRole roles = 7;
+
+  // Contact information
+  repeated killer.common.v1.Address addresses = 8;
+  repeated killer.common.v1.ContactInfo contacts = 9;
+  repeated killer.common.v1.BankAccount bank_accounts = 10;
+
+  // Tax information
+  repeated TaxInfo tax_info = 11;
+
+  // Industry classification
+  string industry_code = 12;
+  string industry_description = 13;
+
+  // Multi-tenant context
+  string tenant_id = 14;
+
+  // Audit
+  killer.common.v1.AuditInfo audit = 15;
+
+  // Version for optimistic locking
+  int64 version = 16;
 }
 
-message PlaceholderResponse {
-  string message = 1;
+enum BusinessPartnerCategory {
+  BUSINESS_PARTNER_CATEGORY_UNSPECIFIED = 0;
+  BUSINESS_PARTNER_CATEGORY_ORGANIZATION = 1;
+  BUSINESS_PARTNER_CATEGORY_PERSON = 2;
+}
+
+enum BusinessPartnerStatus {
+  BUSINESS_PARTNER_STATUS_UNSPECIFIED = 0;
+  BUSINESS_PARTNER_STATUS_ACTIVE = 1;
+  BUSINESS_PARTNER_STATUS_BLOCKED = 2;       // Temporarily blocked
+  BUSINESS_PARTNER_STATUS_ARCHIVED = 3;      // Soft deleted
+}
+
+message OrganizationData {
+  string legal_name = 1;                     // Official legal name
+  string trading_name = 2;                   // DBA / Trading name
+  string legal_form = 3;                     // Ltd, Inc, GmbH, etc.
+  string registration_number = 4;            // Company registration number
+  google.protobuf.Timestamp founded_date = 5;
+}
+
+message PersonData {
+  string title = 1;                          // Mr, Mrs, Dr, etc.
+  string first_name = 2;
+  string middle_name = 3;
+  string last_name = 4;
+  string full_name = 5;                      // Computed full name
+  google.protobuf.Timestamp birth_date = 6;
+  string nationality = 7;                    // ISO 3166-1 alpha-2
+  Gender gender = 8;
+}
+
+enum Gender {
+  GENDER_UNSPECIFIED = 0;
+  GENDER_MALE = 1;
+  GENDER_FEMALE = 2;
+  GENDER_OTHER = 3;
+}
+
+// ============================================================================
+// Business Partner Roles
+// ============================================================================
+
+message BusinessPartnerRole {
+  string id = 1;
+  BusinessPartnerRoleType role_type = 2;
+  google.protobuf.Timestamp valid_from = 3;
+  google.protobuf.Timestamp valid_to = 4;
+  bool is_active = 5;
+
+  // Role-specific data
+  CustomerRoleData customer_data = 6;
+  VendorRoleData vendor_data = 7;
+  EmployeeRoleData employee_data = 8;
+}
+
+enum BusinessPartnerRoleType {
+  BUSINESS_PARTNER_ROLE_TYPE_UNSPECIFIED = 0;
+  BUSINESS_PARTNER_ROLE_TYPE_CUSTOMER = 1;
+  BUSINESS_PARTNER_ROLE_TYPE_VENDOR = 2;
+  BUSINESS_PARTNER_ROLE_TYPE_EMPLOYEE = 3;
+  BUSINESS_PARTNER_ROLE_TYPE_CONTACT_PERSON = 4;
+  BUSINESS_PARTNER_ROLE_TYPE_PROSPECT = 5;
+}
+
+message CustomerRoleData {
+  string customer_group = 1;                 // Customer classification
+  string sales_organization = 2;
+  string distribution_channel = 3;
+  string division = 4;
+  string payment_terms = 5;
+  string price_list = 6;
+  killer.common.v1.Money credit_limit = 7;
+}
+
+message VendorRoleData {
+  string vendor_group = 1;
+  string purchasing_organization = 2;
+  string payment_terms = 3;
+  string currency_code = 4;                  // Preferred currency
+  bool is_one_time_vendor = 5;
+}
+
+message EmployeeRoleData {
+  string employee_id = 1;
+  string department = 2;
+  string position = 3;
+  google.protobuf.Timestamp hire_date = 4;
+}
+
+// ============================================================================
+// Tax Information
+// ============================================================================
+
+message TaxInfo {
+  string id = 1;
+  string tax_type = 2;                       // VAT, GST, etc.
+  string tax_number = 3;                     // Tax registration number
+  string country_code = 4;                   // Country of registration
+  google.protobuf.Timestamp valid_from = 5;
+  google.protobuf.Timestamp valid_to = 6;
+}
+
+// ============================================================================
+// Master Data Service - gRPC API
+// ============================================================================
+
+service MasterDataService {
+  // Business Partner CRUD
+  rpc CreateBusinessPartner(CreateBusinessPartnerRequest) returns (CreateBusinessPartnerResponse);
+  rpc GetBusinessPartner(GetBusinessPartnerRequest) returns (GetBusinessPartnerResponse);
+  rpc UpdateBusinessPartner(UpdateBusinessPartnerRequest) returns (UpdateBusinessPartnerResponse);
+  rpc ListBusinessPartners(ListBusinessPartnersRequest) returns (ListBusinessPartnersResponse);
+  rpc SearchBusinessPartners(SearchBusinessPartnersRequest) returns (SearchBusinessPartnersResponse);
+
+  // Status management
+  rpc ChangeBusinessPartnerStatus(ChangeBusinessPartnerStatusRequest) returns (ChangeBusinessPartnerStatusResponse);
+
+  // Role management
+  rpc AddBusinessPartnerRole(AddBusinessPartnerRoleRequest) returns (AddBusinessPartnerRoleResponse);
+  rpc RemoveBusinessPartnerRole(RemoveBusinessPartnerRoleRequest) returns (RemoveBusinessPartnerRoleResponse);
+
+  // Address management
+  rpc AddBusinessPartnerAddress(AddBusinessPartnerAddressRequest) returns (AddBusinessPartnerAddressResponse);
+  rpc UpdateBusinessPartnerAddress(UpdateBusinessPartnerAddressRequest) returns (UpdateBusinessPartnerAddressResponse);
+  rpc RemoveBusinessPartnerAddress(RemoveBusinessPartnerAddressRequest) returns (RemoveBusinessPartnerAddressResponse);
+
+  // Bank account management
+  rpc AddBusinessPartnerBankAccount(AddBusinessPartnerBankAccountRequest) returns (AddBusinessPartnerBankAccountResponse);
+  rpc RemoveBusinessPartnerBankAccount(RemoveBusinessPartnerBankAccountRequest) returns (RemoveBusinessPartnerBankAccountResponse);
+}
+
+// ============================================================================
+// Request/Response Messages
+// ============================================================================
+
+// Create
+message CreateBusinessPartnerRequest {
+  string tenant_id = 1;
+  BusinessPartnerCategory category = 2;
+  OrganizationData organization = 3;
+  PersonData person = 4;
+  repeated BusinessPartnerRoleType initial_roles = 5;
+  repeated killer.common.v1.Address addresses = 6;
+  repeated killer.common.v1.ContactInfo contacts = 7;
+  string industry_code = 8;
+}
+
+message CreateBusinessPartnerResponse {
+  BusinessPartner business_partner = 1;
+}
+
+// Get
+message GetBusinessPartnerRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string bp_number = 3;
+  }
+}
+
+message GetBusinessPartnerResponse {
+  BusinessPartner business_partner = 1;
+}
+
+// Update
+message UpdateBusinessPartnerRequest {
+  string tenant_id = 1;
+  string id = 2;
+  google.protobuf.FieldMask update_mask = 3;
+  BusinessPartner business_partner = 4;
+  int64 expected_version = 5;              // For optimistic locking
+}
+
+message UpdateBusinessPartnerResponse {
+  BusinessPartner business_partner = 1;
+}
+
+// List
+message ListBusinessPartnersRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+  BusinessPartnerFilter filter = 3;
+  repeated string sort_by = 4;             // e.g., ["bp_number", "-created_at"]
+}
+
+message BusinessPartnerFilter {
+  repeated BusinessPartnerCategory categories = 1;
+  repeated BusinessPartnerStatus statuses = 2;
+  repeated BusinessPartnerRoleType role_types = 3;
+  string industry_code = 4;
+  string country_code = 5;
+}
+
+message ListBusinessPartnersResponse {
+  repeated BusinessPartner business_partners = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// Search (full-text)
+message SearchBusinessPartnersRequest {
+  string tenant_id = 1;
+  string query = 2;                        // Free-text search query
+  killer.common.v1.PageRequest pagination = 3;
+  BusinessPartnerFilter filter = 4;
+}
+
+message SearchBusinessPartnersResponse {
+  repeated BusinessPartnerSearchResult results = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+message BusinessPartnerSearchResult {
+  BusinessPartner business_partner = 1;
+  float relevance_score = 2;
+  repeated string matched_fields = 3;
+}
+
+// Status change
+message ChangeBusinessPartnerStatusRequest {
+  string tenant_id = 1;
+  string id = 2;
+  BusinessPartnerStatus new_status = 3;
+  string reason = 4;
+  int64 expected_version = 5;
+}
+
+message ChangeBusinessPartnerStatusResponse {
+  BusinessPartner business_partner = 1;
+}
+
+// Role management
+message AddBusinessPartnerRoleRequest {
+  string tenant_id = 1;
+  string business_partner_id = 2;
+  BusinessPartnerRole role = 3;
+}
+
+message AddBusinessPartnerRoleResponse {
+  BusinessPartner business_partner = 1;
+}
+
+message RemoveBusinessPartnerRoleRequest {
+  string tenant_id = 1;
+  string business_partner_id = 2;
+  string role_id = 3;
+}
+
+message RemoveBusinessPartnerRoleResponse {
+  BusinessPartner business_partner = 1;
+}
+
+// Address management
+message AddBusinessPartnerAddressRequest {
+  string tenant_id = 1;
+  string business_partner_id = 2;
+  killer.common.v1.Address address = 3;
+}
+
+message AddBusinessPartnerAddressResponse {
+  BusinessPartner business_partner = 1;
+}
+
+message UpdateBusinessPartnerAddressRequest {
+  string tenant_id = 1;
+  string business_partner_id = 2;
+  killer.common.v1.Address address = 3;
+}
+
+message UpdateBusinessPartnerAddressResponse {
+  BusinessPartner business_partner = 1;
+}
+
+message RemoveBusinessPartnerAddressRequest {
+  string tenant_id = 1;
+  string business_partner_id = 2;
+  string address_id = 3;
+}
+
+message RemoveBusinessPartnerAddressResponse {
+  BusinessPartner business_partner = 1;
+}
+
+// Bank account management
+message AddBusinessPartnerBankAccountRequest {
+  string tenant_id = 1;
+  string business_partner_id = 2;
+  killer.common.v1.BankAccount bank_account = 3;
+}
+
+message AddBusinessPartnerBankAccountResponse {
+  BusinessPartner business_partner = 1;
+}
+
+message RemoveBusinessPartnerBankAccountRequest {
+  string tenant_id = 1;
+  string business_partner_id = 2;
+  string bank_account_id = 3;
+}
+
+message RemoveBusinessPartnerBankAccountResponse {
+  BusinessPartner business_partner = 1;
+}
+
+// ============================================================================
+// Domain Events (for event sourcing / messaging)
+// ============================================================================
+
+message BusinessPartnerCreatedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  BusinessPartner business_partner = 4;
+}
+
+message BusinessPartnerUpdatedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  string business_partner_id = 4;
+  google.protobuf.FieldMask changed_fields = 5;
+  BusinessPartner business_partner = 6;
+}
+
+message BusinessPartnerStatusChangedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  string business_partner_id = 4;
+  BusinessPartnerStatus old_status = 5;
+  BusinessPartnerStatus new_status = 6;
+  string reason = 7;
+}
+
+message BusinessPartnerRoleAddedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  string business_partner_id = 4;
+  BusinessPartnerRole role = 5;
+}
+
+message BusinessPartnerRoleRemovedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  string business_partner_id = 4;
+  string role_id = 5;
+  BusinessPartnerRoleType role_type = 6;
 }
