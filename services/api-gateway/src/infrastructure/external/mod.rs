@@ -1,3 +1,8 @@
+//! 外部系统适配器模块
+//!
+//! 提供与外部系统集成的适配器实现。
+
+/// 连接外部系统
 pub fn connect() {
-    tracing::info!("external adapter placeholder");
+    tracing::info!("外部适配器占位");
 }

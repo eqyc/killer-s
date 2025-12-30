@@ -1,1 +1,8 @@
-//! Domain aggregates placeholder for analytics-service service.
+//! 聚合根模块
+//!
+//! 定义分析服务的聚合根，作为业务一致性的边界。
+//!
+//! # 计划中的聚合根
+//! - `Report` - 报表聚合根，管理报表定义和执行
+//! - `Dashboard` - 仪表盘聚合根，管理可视化布局
+//! - `Metric` - 指标聚合根，管理 KPI 定义和计算

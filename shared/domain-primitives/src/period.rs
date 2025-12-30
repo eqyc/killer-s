@@ -1,14 +1,38 @@
+//! 时间段值对象
+//!
+//! 提供时间段表示，支持开放式结束日期。
+
 use crate::error::DomainError;
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
 
+/// 时间段
+///
+/// 不可变值对象，表示一个时间范围。
+/// 支持开放式结束（无结束日期）。
+///
+/// # 示例
+/// ```ignore
+/// let validity = Period::new(start_date, Some(end_date))?;
+/// let open_ended = Period::new(start_date, None)?;
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Period {
+    /// 开始时间
     start: NaiveDateTime,
-    end: Option<NaiveDateTime>, // Open-ended periods are possible
+    /// 结束时间（可选，None 表示开放式）
+    end: Option<NaiveDateTime>,
 }
 
 impl Period {
+    /// 创建时间段
+    ///
+    /// # 参数
+    /// * `start` - 开始时间
+    /// * `end` - 结束时间（可选）
+    ///
+    /// # 错误
+    /// 如果结束时间早于开始时间，返回 `InvalidPeriod` 错误。
     pub fn new(start: NaiveDateTime, end: Option<NaiveDateTime>) -> Result<Self, DomainError> {
         if let Some(e) = end
             && start > e
@@ -21,6 +45,10 @@ impl Period {
         Ok(Self { start, end })
     }
 
+    /// 检查日期是否在时间段内
+    ///
+    /// # 参数
+    /// * `date` - 要检查的日期
     pub fn contains(&self, date: NaiveDateTime) -> bool {
         if date < self.start {
             return false;
@@ -32,6 +60,7 @@ impl Period {
     }
 }
 
+/// 单元测试
 #[cfg(test)]
 mod tests {
     use super::*;

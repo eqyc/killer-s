@@ -1,1 +1,9 @@
-//! Domain value_objects placeholder for analytics-service service.
+//! 值对象模块
+//!
+//! 定义分析服务的值对象，不可变且通过值比较相等性。
+//!
+//! # 计划中的值对象
+//! - `TimeRange` - 时间范围，分析的时间窗口
+//! - `Dimension` - 维度，数据分组依据
+//! - `Measure` - 度量，聚合计算指标
+//! - `ChartType` - 图表类型枚举

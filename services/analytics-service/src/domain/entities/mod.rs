@@ -1,1 +1,8 @@
-//! Domain entities placeholder for analytics-service service.
+//! 实体模块
+//!
+//! 定义分析服务的领域实体，具有唯一标识和生命周期。
+//!
+//! # 计划中的实体
+//! - `Chart` - 图表实体，报表中的可视化组件
+//! - `Filter` - 过滤器实体，数据筛选条件
+//! - `Schedule` - 调度实体，报表定时执行配置
