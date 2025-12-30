@@ -1,1 +1,15 @@
-//! Domain entities placeholder for sales-service service.
+//! 领域实体模块
+//!
+//! 实体是领域驱动设计（DDD）中的核心概念。
+//! 实体的特点：
+//! - 具有唯一标识符
+//! - 具有生命周期
+//! - 可以改变状态
+//! - 通过标识符比较相等性
+//!
+//! 本模块包含以下实体：
+//! - `SalesOrderItem` - 销售订单行项目
+
+mod sales_order_item;
+
+pub use sales_order_item::*;

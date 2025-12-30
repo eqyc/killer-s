@@ -1,5 +1,10 @@
-version: v1
+version: v2
 plugins:
-  - plugin: buf.build/community/neoeinstein-tonic:v0.1.3
+  # Prost for message types
+  - local: protoc-gen-prost
     out: ../shared/api-contracts/src/generated
-    opt: [compile_well_known_types=true]
+    opt:
+      - file_descriptor_set=false
+  # Tonic for gRPC services
+  - local: protoc-gen-tonic
+    out: ../shared/api-contracts/src/generated

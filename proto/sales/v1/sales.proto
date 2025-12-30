@@ -1,10 +1,1009 @@
 syntax = "proto3";
 package killer.sales.v1;
 
-message PlaceholderRequest {
-  string id = 1;
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/field_mask.proto";
+import "common/v1/common.proto";
+
+// ============================================================================
+// Sales Order - Core Aggregate
+// ============================================================================
+
+// 销售订单聚合根
+message SalesOrder {
+  string id = 1;                                    // 订单UUID
+  string order_number = 2;                          // 订单编号 (如: SO-2024-000001)
+  SalesOrderType order_type = 3;                    // 订单类型
+  SalesOrderStatus status = 4;                      // 订单状态
+
+  // 组织数据
+  string tenant_id = 5;                             // 租户ID
+  string sales_organization = 6;                    // 销售组织
+  string distribution_channel = 7;                  // 分销渠道
+  string division = 8;                              // 产品组
+  string sales_office = 9;                          // 销售办事处
+  string sales_group = 10;                          // 销售组
+
+  // 合作伙伴信息
+  SalesOrderPartner sold_to_party = 11;             // 售达方
+  SalesOrderPartner ship_to_party = 12;             // 送达方
+  SalesOrderPartner bill_to_party = 13;             // 票据接收方
+  SalesOrderPartner payer = 14;                     // 付款方
+
+  // 订单明细
+  repeated SalesOrderItem items = 15;               // 行项目
+
+  // 日期信息
+  google.protobuf.Timestamp order_date = 16;        // 订单日期
+  google.protobuf.Timestamp requested_delivery_date = 17;  // 请求交货日期
+  google.protobuf.Timestamp pricing_date = 18;      // 定价日期
+
+  // 价格与金额
+  SalesOrderPricing pricing = 19;                   // 定价汇总
+  string currency_code = 20;                        // 订单货币
+  string payment_terms = 21;                        // 付款条件
+  Incoterms incoterms = 22;                         // 国际贸易条款
+
+  // 交付信息
+  string shipping_condition = 23;                   // 装运条件
+  string delivery_block = 24;                       // 交货冻结
+  string billing_block = 25;                        // 开票冻结
+
+  // 信用检查
+  CreditCheckResult credit_check = 26;              // 信用检查结果
+
+  // 参考凭证
+  string quotation_id = 27;                         // 关联报价单
+  string contract_id = 28;                          // 关联合同
+  string customer_reference = 29;                   // 客户参考号
+  string external_reference = 30;                   // 外部参考号
+
+  // 文本
+  repeated OrderText texts = 31;                    // 订单文本
+
+  // 附件
+  repeated Attachment attachments = 32;             // 附件列表
+
+  // 审计
+  killer.common.v1.AuditInfo audit = 33;
+  int64 version = 34;                               // 乐观锁版本号
 }
 
-message PlaceholderResponse {
-  string message = 1;
+// 订单类型
+enum SalesOrderType {
+  SALES_ORDER_TYPE_UNSPECIFIED = 0;
+  SALES_ORDER_TYPE_STANDARD = 1;                    // 标准订单 (OR)
+  SALES_ORDER_TYPE_RUSH = 2;                        // 紧急订单 (SO)
+  SALES_ORDER_TYPE_CASH = 3;                        // 现金销售 (BV)
+  SALES_ORDER_TYPE_FREE_OF_CHARGE = 4;              // 免费订单 (FD)
+  SALES_ORDER_TYPE_CONSIGNMENT = 5;                 // 寄售订单 (KB)
+  SALES_ORDER_TYPE_RETURN = 6;                      // 退货订单 (RE)
+  SALES_ORDER_TYPE_CREDIT_MEMO = 7;                 // 贷项凭证请求 (CR)
+  SALES_ORDER_TYPE_DEBIT_MEMO = 8;                  // 借项凭证请求 (DR)
+  SALES_ORDER_TYPE_SCHEDULING_AGREEMENT = 9;        // 计划协议 (DS)
+}
+
+// 订单状态
+enum SalesOrderStatus {
+  SALES_ORDER_STATUS_UNSPECIFIED = 0;
+  SALES_ORDER_STATUS_DRAFT = 1;                     // 草稿
+  SALES_ORDER_STATUS_SUBMITTED = 2;                 // 已提交
+  SALES_ORDER_STATUS_PENDING_APPROVAL = 3;          // 待审批
+  SALES_ORDER_STATUS_APPROVED = 4;                  // 已审批
+  SALES_ORDER_STATUS_REJECTED = 5;                  // 已拒绝
+  SALES_ORDER_STATUS_PROCESSING = 6;                // 处理中
+  SALES_ORDER_STATUS_PARTIALLY_DELIVERED = 7;       // 部分交货
+  SALES_ORDER_STATUS_FULLY_DELIVERED = 8;           // 完全交货
+  SALES_ORDER_STATUS_PARTIALLY_INVOICED = 9;        // 部分开票
+  SALES_ORDER_STATUS_FULLY_INVOICED = 10;           // 完全开票
+  SALES_ORDER_STATUS_COMPLETED = 11;                // 已完成
+  SALES_ORDER_STATUS_CANCELLED = 12;                // 已取消
+}
+
+// ============================================================================
+// Sales Order Item - Line Items
+// ============================================================================
+
+// 订单行项目
+message SalesOrderItem {
+  string id = 1;                                    // 行项目UUID
+  int32 item_number = 2;                            // 行号 (10, 20, 30...)
+  SalesOrderItemCategory category = 3;              // 项目类别
+  SalesOrderItemStatus status = 4;                  // 项目状态
+
+  // 物料信息
+  string material_id = 5;                           // 物料ID
+  string material_number = 6;                       // 物料编号
+  string material_description = 7;                  // 物料描述 (可覆盖)
+  string customer_material_number = 8;              // 客户物料编号
+
+  // 数量信息
+  killer.common.v1.Quantity ordered_quantity = 9;   // 订购数量
+  killer.common.v1.Quantity confirmed_quantity = 10; // 确认数量
+  killer.common.v1.Quantity delivered_quantity = 11; // 已交货数量
+  killer.common.v1.Quantity invoiced_quantity = 12;  // 已开票数量
+
+  // 定价
+  SalesOrderItemPricing pricing = 13;               // 行项目定价
+
+  // 交付
+  string plant = 14;                                // 工厂
+  string storage_location = 15;                     // 库存地点
+  string shipping_point = 16;                       // 装运点
+  google.protobuf.Timestamp requested_delivery_date = 17;  // 请求交货日期
+  google.protobuf.Timestamp confirmed_delivery_date = 18;  // 确认交货日期
+
+  // 计划行
+  repeated ScheduleLine schedule_lines = 19;        // 计划行
+
+  // 拒绝原因
+  string rejection_reason = 20;                     // 拒绝原因代码
+  string rejection_reason_text = 21;                // 拒绝原因文本
+
+  // 参考
+  string higher_level_item = 22;                    // 上级项目 (用于BOM)
+  string reference_item = 23;                       // 参考项目
+
+  // 文本
+  repeated ItemText texts = 24;                     // 项目文本
+}
+
+// 项目类别
+enum SalesOrderItemCategory {
+  SALES_ORDER_ITEM_CATEGORY_UNSPECIFIED = 0;
+  SALES_ORDER_ITEM_CATEGORY_STANDARD = 1;           // 标准项目 (TAN)
+  SALES_ORDER_ITEM_CATEGORY_FREE = 2;               // 免费项目 (TANN)
+  SALES_ORDER_ITEM_CATEGORY_SERVICE = 3;            // 服务项目 (TAD)
+  SALES_ORDER_ITEM_CATEGORY_TEXT = 4;               // 文本项目 (TATX)
+  SALES_ORDER_ITEM_CATEGORY_RETURN = 5;             // 退货项目 (REN)
+  SALES_ORDER_ITEM_CATEGORY_KIT_HEADER = 6;         // 套件头项目
+  SALES_ORDER_ITEM_CATEGORY_KIT_COMPONENT = 7;      // 套件组件项目
+}
+
+// 项目状态
+enum SalesOrderItemStatus {
+  SALES_ORDER_ITEM_STATUS_UNSPECIFIED = 0;
+  SALES_ORDER_ITEM_STATUS_OPEN = 1;                 // 未清
+  SALES_ORDER_ITEM_STATUS_CONFIRMED = 2;            // 已确认
+  SALES_ORDER_ITEM_STATUS_PARTIALLY_DELIVERED = 3;  // 部分交货
+  SALES_ORDER_ITEM_STATUS_FULLY_DELIVERED = 4;      // 完全交货
+  SALES_ORDER_ITEM_STATUS_PARTIALLY_INVOICED = 5;   // 部分开票
+  SALES_ORDER_ITEM_STATUS_FULLY_INVOICED = 6;       // 完全开票
+  SALES_ORDER_ITEM_STATUS_COMPLETED = 7;            // 已完成
+  SALES_ORDER_ITEM_STATUS_REJECTED = 8;             // 已拒绝
+}
+
+// 计划行
+message ScheduleLine {
+  int32 schedule_line_number = 1;                   // 计划行号
+  killer.common.v1.Quantity quantity = 2;           // 数量
+  google.protobuf.Timestamp delivery_date = 3;      // 交货日期
+  ScheduleLineCategory category = 4;                // 类别
+  string confirmed_quantity_atp = 5;                // ATP确认数量
+}
+
+enum ScheduleLineCategory {
+  SCHEDULE_LINE_CATEGORY_UNSPECIFIED = 0;
+  SCHEDULE_LINE_CATEGORY_DELIVERY = 1;              // 交货
+  SCHEDULE_LINE_CATEGORY_RETURN = 2;                // 退货
+}
+
+// ============================================================================
+// Partner Functions
+// ============================================================================
+
+// 订单合作伙伴
+message SalesOrderPartner {
+  string partner_function = 1;                      // 合作伙伴功能 (SP/SH/BP/PY)
+  string business_partner_id = 2;                   // 业务伙伴ID
+  string bp_number = 3;                             // 业务伙伴编号
+  string name = 4;                                  // 名称
+  killer.common.v1.Address address = 5;             // 地址 (可覆盖)
+  repeated killer.common.v1.ContactInfo contacts = 6; // 联系方式
+}
+
+// ============================================================================
+// Pricing
+// ============================================================================
+
+// 订单定价汇总
+message SalesOrderPricing {
+  killer.common.v1.Money net_value = 1;             // 净值
+  killer.common.v1.Money gross_value = 2;           // 毛值
+  killer.common.v1.Money tax_amount = 3;            // 税额
+  killer.common.v1.Money freight_amount = 4;        // 运费
+  killer.common.v1.Money discount_amount = 5;       // 折扣总额
+  killer.common.v1.Money surcharge_amount = 6;      // 附加费
+  repeated PricingCondition conditions = 7;         // 定价条件
+}
+
+// 行项目定价
+message SalesOrderItemPricing {
+  killer.common.v1.Money net_value = 1;             // 净值
+  killer.common.v1.Money net_price = 2;             // 净价
+  killer.common.v1.Money gross_price = 3;           // 毛价
+  killer.common.v1.Money tax_amount = 4;            // 税额
+  repeated PricingCondition conditions = 5;         // 定价条件
+}
+
+// 定价条件
+message PricingCondition {
+  int32 step_number = 1;                            // 步骤号
+  string condition_type = 2;                        // 条件类型 (PR00, K004, MWST等)
+  string condition_type_description = 3;            // 条件类型描述
+  ConditionCategory category = 4;                   // 条件类别
+  killer.common.v1.Money amount = 5;                // 金额
+  string rate = 6;                                  // 比率 (如百分比)
+  string calculation_type = 7;                      // 计算类型 (A=金额, P=百分比)
+  bool is_statistical = 8;                          // 是否统计性
+  bool is_manual = 9;                               // 是否手工输入
+  string pricing_unit = 10;                         // 定价单位
+  string condition_basis = 11;                      // 条件基数
+}
+
+// 条件类别
+enum ConditionCategory {
+  CONDITION_CATEGORY_UNSPECIFIED = 0;
+  CONDITION_CATEGORY_PRICE = 1;                     // 价格
+  CONDITION_CATEGORY_DISCOUNT = 2;                  // 折扣
+  CONDITION_CATEGORY_SURCHARGE = 3;                 // 附加费
+  CONDITION_CATEGORY_TAX = 4;                       // 税
+  CONDITION_CATEGORY_FREIGHT = 5;                   // 运费
+}
+
+// ============================================================================
+// Incoterms
+// ============================================================================
+
+message Incoterms {
+  string code = 1;                                  // EXW, FOB, CIF等
+  string location = 2;                              // 地点
+  int32 version = 3;                                // 版本 (2010, 2020)
+}
+
+// ============================================================================
+// Credit Check
+// ============================================================================
+
+message CreditCheckResult {
+  CreditCheckStatus status = 1;                     // 检查状态
+  killer.common.v1.Money credit_limit = 2;          // 信用额度
+  killer.common.v1.Money credit_exposure = 3;       // 信用敞口
+  killer.common.v1.Money available_credit = 4;      // 可用信用
+  google.protobuf.Timestamp checked_at = 5;         // 检查时间
+  string checked_by = 6;                            // 检查人
+  string release_reason = 7;                        // 放行原因
+}
+
+enum CreditCheckStatus {
+  CREDIT_CHECK_STATUS_UNSPECIFIED = 0;
+  CREDIT_CHECK_STATUS_NOT_CHECKED = 1;              // 未检查
+  CREDIT_CHECK_STATUS_PASSED = 2;                   // 通过
+  CREDIT_CHECK_STATUS_BLOCKED = 3;                  // 冻结
+  CREDIT_CHECK_STATUS_MANUALLY_RELEASED = 4;        // 手动放行
+}
+
+// ============================================================================
+// Texts and Attachments
+// ============================================================================
+
+message OrderText {
+  string id = 1;
+  TextType text_type = 2;
+  string language_code = 3;                         // ISO 639-1
+  string content = 4;
+}
+
+message ItemText {
+  string id = 1;
+  TextType text_type = 2;
+  string language_code = 3;
+  string content = 4;
+}
+
+enum TextType {
+  TEXT_TYPE_UNSPECIFIED = 0;
+  TEXT_TYPE_HEADER = 1;                             // 抬头文本
+  TEXT_TYPE_INTERNAL = 2;                           // 内部备注
+  TEXT_TYPE_SHIPPING = 3;                           // 装运说明
+  TEXT_TYPE_BILLING = 4;                            // 开票说明
+  TEXT_TYPE_PACKING = 5;                            // 包装说明
+}
+
+message Attachment {
+  string id = 1;
+  string file_name = 2;
+  string mime_type = 3;
+  int64 file_size = 4;
+  string storage_url = 5;
+  google.protobuf.Timestamp uploaded_at = 6;
+  string uploaded_by = 7;
+}
+
+// ============================================================================
+// Quotation - Pre-Sales Document
+// ============================================================================
+
+// 报价单
+message Quotation {
+  string id = 1;
+  string quotation_number = 2;                      // 报价编号
+  QuotationStatus status = 3;
+
+  // 组织数据
+  string tenant_id = 4;
+  string sales_organization = 5;
+  string distribution_channel = 6;
+  string division = 7;
+
+  // 合作伙伴
+  SalesOrderPartner sold_to_party = 8;
+  SalesOrderPartner ship_to_party = 9;
+
+  // 有效期
+  google.protobuf.Timestamp valid_from = 10;
+  google.protobuf.Timestamp valid_to = 11;
+
+  // 明细
+  repeated QuotationItem items = 12;
+
+  // 定价
+  SalesOrderPricing pricing = 13;
+  string currency_code = 14;
+
+  // 参考
+  string inquiry_id = 15;                           // 关联询价单
+  string customer_reference = 16;
+
+  // 审计
+  killer.common.v1.AuditInfo audit = 17;
+  int64 version = 18;
+}
+
+enum QuotationStatus {
+  QUOTATION_STATUS_UNSPECIFIED = 0;
+  QUOTATION_STATUS_DRAFT = 1;
+  QUOTATION_STATUS_SENT = 2;
+  QUOTATION_STATUS_ACCEPTED = 3;
+  QUOTATION_STATUS_REJECTED = 4;
+  QUOTATION_STATUS_EXPIRED = 5;
+  QUOTATION_STATUS_CONVERTED = 6;                   // 已转换为订单
+}
+
+message QuotationItem {
+  string id = 1;
+  int32 item_number = 2;
+  string material_id = 3;
+  string material_number = 4;
+  string material_description = 5;
+  killer.common.v1.Quantity quantity = 6;
+  SalesOrderItemPricing pricing = 7;
+  google.protobuf.Timestamp delivery_date = 8;
+}
+
+// ============================================================================
+// Sales Service - gRPC API
+// ============================================================================
+
+service SalesService {
+  // ========== 销售订单管理 ==========
+
+  // 创建销售订单
+  rpc CreateSalesOrder(CreateSalesOrderRequest) returns (CreateSalesOrderResponse);
+
+  // 获取销售订单
+  rpc GetSalesOrder(GetSalesOrderRequest) returns (GetSalesOrderResponse);
+
+  // 更新销售订单
+  rpc UpdateSalesOrder(UpdateSalesOrderRequest) returns (UpdateSalesOrderResponse);
+
+  // 查询销售订单列表
+  rpc ListSalesOrders(ListSalesOrdersRequest) returns (ListSalesOrdersResponse);
+
+  // 搜索销售订单
+  rpc SearchSalesOrders(SearchSalesOrdersRequest) returns (SearchSalesOrdersResponse);
+
+  // 取消销售订单
+  rpc CancelSalesOrder(CancelSalesOrderRequest) returns (CancelSalesOrderResponse);
+
+  // ========== 订单行项目管理 ==========
+
+  // 添加行项目
+  rpc AddSalesOrderItem(AddSalesOrderItemRequest) returns (AddSalesOrderItemResponse);
+
+  // 更新行项目
+  rpc UpdateSalesOrderItem(UpdateSalesOrderItemRequest) returns (UpdateSalesOrderItemResponse);
+
+  // 删除行项目
+  rpc RemoveSalesOrderItem(RemoveSalesOrderItemRequest) returns (RemoveSalesOrderItemResponse);
+
+  // 拒绝行项目
+  rpc RejectSalesOrderItem(RejectSalesOrderItemRequest) returns (RejectSalesOrderItemResponse);
+
+  // ========== 订单状态管理 ==========
+
+  // 提交订单审批
+  rpc SubmitSalesOrder(SubmitSalesOrderRequest) returns (SubmitSalesOrderResponse);
+
+  // 审批订单
+  rpc ApproveSalesOrder(ApproveSalesOrderRequest) returns (ApproveSalesOrderResponse);
+
+  // 拒绝订单审批
+  rpc RejectSalesOrder(RejectSalesOrderRequest) returns (RejectSalesOrderResponse);
+
+  // ========== 信用检查 ==========
+
+  // 执行信用检查
+  rpc CheckCredit(CheckCreditRequest) returns (CheckCreditResponse);
+
+  // 手动放行信用冻结
+  rpc ReleaseCreditBlock(ReleaseCreditBlockRequest) returns (ReleaseCreditBlockResponse);
+
+  // ========== 定价 ==========
+
+  // 重新计算定价
+  rpc RecalculatePricing(RecalculatePricingRequest) returns (RecalculatePricingResponse);
+
+  // 模拟定价 (不保存)
+  rpc SimulatePricing(SimulatePricingRequest) returns (SimulatePricingResponse);
+
+  // ========== 报价单管理 ==========
+
+  // 创建报价单
+  rpc CreateQuotation(CreateQuotationRequest) returns (CreateQuotationResponse);
+
+  // 获取报价单
+  rpc GetQuotation(GetQuotationRequest) returns (GetQuotationResponse);
+
+  // 更新报价单
+  rpc UpdateQuotation(UpdateQuotationRequest) returns (UpdateQuotationResponse);
+
+  // 查询报价单列表
+  rpc ListQuotations(ListQuotationsRequest) returns (ListQuotationsResponse);
+
+  // 转换报价单为订单
+  rpc ConvertQuotationToOrder(ConvertQuotationToOrderRequest) returns (ConvertQuotationToOrderResponse);
+
+  // ========== ATP 可用性检查 ==========
+
+  // 检查物料可用性
+  rpc CheckAvailability(CheckAvailabilityRequest) returns (CheckAvailabilityResponse);
+}
+
+// ============================================================================
+// Request/Response Messages - Sales Orders
+// ============================================================================
+
+// 创建销售订单
+message CreateSalesOrderRequest {
+  string tenant_id = 1;
+  SalesOrderType order_type = 2;
+
+  // 组织数据
+  string sales_organization = 3;
+  string distribution_channel = 4;
+  string division = 5;
+
+  // 合作伙伴
+  string sold_to_party_id = 6;                      // 售达方BP ID
+  string ship_to_party_id = 7;                      // 送达方BP ID (可选，默认同售达方)
+  string bill_to_party_id = 8;                      // 票据方BP ID (可选)
+  string payer_id = 9;                              // 付款方BP ID (可选)
+
+  // 日期
+  google.protobuf.Timestamp requested_delivery_date = 10;
+  google.protobuf.Timestamp pricing_date = 11;
+
+  // 行项目
+  repeated CreateSalesOrderItemRequest items = 12;
+
+  // 其他
+  string currency_code = 13;
+  string payment_terms = 14;
+  Incoterms incoterms = 15;
+  string customer_reference = 16;
+  string quotation_id = 17;                         // 参考报价单
+
+  // 文本
+  repeated OrderText texts = 18;
+}
+
+message CreateSalesOrderItemRequest {
+  string material_id = 1;
+  killer.common.v1.Quantity quantity = 2;
+  string plant = 3;
+  google.protobuf.Timestamp requested_delivery_date = 4;
+  string customer_material_number = 5;
+  repeated ItemText texts = 6;
+}
+
+message CreateSalesOrderResponse {
+  SalesOrder sales_order = 1;
+}
+
+// 获取销售订单
+message GetSalesOrderRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string order_number = 3;
+  }
+  // 是否包含完整的行项目详情
+  bool include_items = 4;
+  // 是否包含定价明细
+  bool include_pricing_details = 5;
+}
+
+message GetSalesOrderResponse {
+  SalesOrder sales_order = 1;
+}
+
+// 更新销售订单
+message UpdateSalesOrderRequest {
+  string tenant_id = 1;
+  string id = 2;
+  google.protobuf.FieldMask update_mask = 3;
+  SalesOrder sales_order = 4;
+  int64 expected_version = 5;
+}
+
+message UpdateSalesOrderResponse {
+  SalesOrder sales_order = 1;
+}
+
+// 查询销售订单列表
+message ListSalesOrdersRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+  SalesOrderFilter filter = 3;
+  repeated string sort_by = 4;
+}
+
+message SalesOrderFilter {
+  repeated SalesOrderType order_types = 1;
+  repeated SalesOrderStatus statuses = 2;
+  string sales_organization = 3;
+  string sold_to_party_id = 4;
+  google.protobuf.Timestamp order_date_from = 5;
+  google.protobuf.Timestamp order_date_to = 6;
+  google.protobuf.Timestamp delivery_date_from = 7;
+  google.protobuf.Timestamp delivery_date_to = 8;
+  string material_id = 9;
+  string customer_reference = 10;
+}
+
+message ListSalesOrdersResponse {
+  repeated SalesOrder sales_orders = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// 搜索销售订单
+message SearchSalesOrdersRequest {
+  string tenant_id = 1;
+  string query = 2;
+  killer.common.v1.PageRequest pagination = 3;
+  SalesOrderFilter filter = 4;
+}
+
+message SearchSalesOrdersResponse {
+  repeated SalesOrderSearchResult results = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+message SalesOrderSearchResult {
+  SalesOrder sales_order = 1;
+  float relevance_score = 2;
+  repeated string matched_fields = 3;
+}
+
+// 取消销售订单
+message CancelSalesOrderRequest {
+  string tenant_id = 1;
+  string id = 2;
+  string reason = 3;
+  int64 expected_version = 4;
+}
+
+message CancelSalesOrderResponse {
+  SalesOrder sales_order = 1;
+}
+
+// ============================================================================
+// Request/Response Messages - Order Items
+// ============================================================================
+
+message AddSalesOrderItemRequest {
+  string tenant_id = 1;
+  string order_id = 2;
+  CreateSalesOrderItemRequest item = 3;
+  int64 expected_version = 4;
+}
+
+message AddSalesOrderItemResponse {
+  SalesOrder sales_order = 1;
+}
+
+message UpdateSalesOrderItemRequest {
+  string tenant_id = 1;
+  string order_id = 2;
+  string item_id = 3;
+  google.protobuf.FieldMask update_mask = 4;
+  SalesOrderItem item = 5;
+  int64 expected_version = 6;
+}
+
+message UpdateSalesOrderItemResponse {
+  SalesOrder sales_order = 1;
+}
+
+message RemoveSalesOrderItemRequest {
+  string tenant_id = 1;
+  string order_id = 2;
+  string item_id = 3;
+  int64 expected_version = 4;
+}
+
+message RemoveSalesOrderItemResponse {
+  SalesOrder sales_order = 1;
+}
+
+message RejectSalesOrderItemRequest {
+  string tenant_id = 1;
+  string order_id = 2;
+  string item_id = 3;
+  string rejection_reason = 4;
+  int64 expected_version = 5;
+}
+
+message RejectSalesOrderItemResponse {
+  SalesOrder sales_order = 1;
+}
+
+// ============================================================================
+// Request/Response Messages - Status Management
+// ============================================================================
+
+message SubmitSalesOrderRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+}
+
+message SubmitSalesOrderResponse {
+  SalesOrder sales_order = 1;
+}
+
+message ApproveSalesOrderRequest {
+  string tenant_id = 1;
+  string id = 2;
+  string comment = 3;
+  int64 expected_version = 4;
+}
+
+message ApproveSalesOrderResponse {
+  SalesOrder sales_order = 1;
+}
+
+message RejectSalesOrderRequest {
+  string tenant_id = 1;
+  string id = 2;
+  string reason = 3;
+  int64 expected_version = 4;
+}
+
+message RejectSalesOrderResponse {
+  SalesOrder sales_order = 1;
+}
+
+// ============================================================================
+// Request/Response Messages - Credit Check
+// ============================================================================
+
+message CheckCreditRequest {
+  string tenant_id = 1;
+  string order_id = 2;
+}
+
+message CheckCreditResponse {
+  CreditCheckResult result = 1;
+  SalesOrder sales_order = 2;
+}
+
+message ReleaseCreditBlockRequest {
+  string tenant_id = 1;
+  string order_id = 2;
+  string reason = 3;
+  int64 expected_version = 4;
+}
+
+message ReleaseCreditBlockResponse {
+  SalesOrder sales_order = 1;
+}
+
+// ============================================================================
+// Request/Response Messages - Pricing
+// ============================================================================
+
+message RecalculatePricingRequest {
+  string tenant_id = 1;
+  string order_id = 2;
+  google.protobuf.Timestamp pricing_date = 3;       // 可选：新定价日期
+  int64 expected_version = 4;
+}
+
+message RecalculatePricingResponse {
+  SalesOrder sales_order = 1;
+}
+
+message SimulatePricingRequest {
+  string tenant_id = 1;
+
+  // 组织数据
+  string sales_organization = 2;
+  string distribution_channel = 3;
+  string division = 4;
+
+  // 客户
+  string sold_to_party_id = 5;
+
+  // 物料和数量
+  repeated PricingSimulationItem items = 6;
+
+  // 定价日期
+  google.protobuf.Timestamp pricing_date = 7;
+  string currency_code = 8;
+}
+
+message PricingSimulationItem {
+  string material_id = 1;
+  killer.common.v1.Quantity quantity = 2;
+}
+
+message SimulatePricingResponse {
+  SalesOrderPricing header_pricing = 1;
+  repeated SalesOrderItemPricing item_pricing = 2;
+}
+
+// ============================================================================
+// Request/Response Messages - Quotations
+// ============================================================================
+
+message CreateQuotationRequest {
+  string tenant_id = 1;
+
+  // 组织数据
+  string sales_organization = 2;
+  string distribution_channel = 3;
+  string division = 4;
+
+  // 合作伙伴
+  string sold_to_party_id = 5;
+  string ship_to_party_id = 6;
+
+  // 有效期
+  google.protobuf.Timestamp valid_from = 7;
+  google.protobuf.Timestamp valid_to = 8;
+
+  // 行项目
+  repeated CreateQuotationItemRequest items = 9;
+
+  // 其他
+  string currency_code = 10;
+  string customer_reference = 11;
+}
+
+message CreateQuotationItemRequest {
+  string material_id = 1;
+  killer.common.v1.Quantity quantity = 2;
+  google.protobuf.Timestamp delivery_date = 3;
+}
+
+message CreateQuotationResponse {
+  Quotation quotation = 1;
+}
+
+message GetQuotationRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string quotation_number = 3;
+  }
+}
+
+message GetQuotationResponse {
+  Quotation quotation = 1;
+}
+
+message UpdateQuotationRequest {
+  string tenant_id = 1;
+  string id = 2;
+  google.protobuf.FieldMask update_mask = 3;
+  Quotation quotation = 4;
+  int64 expected_version = 5;
+}
+
+message UpdateQuotationResponse {
+  Quotation quotation = 1;
+}
+
+message ListQuotationsRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+  QuotationFilter filter = 3;
+}
+
+message QuotationFilter {
+  repeated QuotationStatus statuses = 1;
+  string sales_organization = 2;
+  string sold_to_party_id = 3;
+  google.protobuf.Timestamp valid_to_before = 4;
+  google.protobuf.Timestamp created_after = 5;
+}
+
+message ListQuotationsResponse {
+  repeated Quotation quotations = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+message ConvertQuotationToOrderRequest {
+  string tenant_id = 1;
+  string quotation_id = 2;
+  google.protobuf.Timestamp requested_delivery_date = 3;
+  // 可选：覆盖部分字段
+  string payment_terms = 4;
+  Incoterms incoterms = 5;
+}
+
+message ConvertQuotationToOrderResponse {
+  SalesOrder sales_order = 1;
+  Quotation quotation = 2;  // 更新后的报价单（状态变为CONVERTED）
+}
+
+// ============================================================================
+// Request/Response Messages - ATP Check
+// ============================================================================
+
+message CheckAvailabilityRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant = 3;
+  killer.common.v1.Quantity quantity = 4;
+  google.protobuf.Timestamp requested_date = 5;
+  // 是否检查所有替代工厂
+  bool check_alternative_plants = 6;
+}
+
+message CheckAvailabilityResponse {
+  bool is_available = 1;
+  killer.common.v1.Quantity confirmed_quantity = 2;
+  google.protobuf.Timestamp confirmed_date = 3;
+  repeated AvailabilityResult availability_by_date = 4;
+  repeated AlternativePlantAvailability alternative_plants = 5;
+}
+
+message AvailabilityResult {
+  google.protobuf.Timestamp date = 1;
+  killer.common.v1.Quantity available_quantity = 2;
+  killer.common.v1.Quantity cumulative_quantity = 3;
+}
+
+message AlternativePlantAvailability {
+  string plant = 1;
+  string plant_name = 2;
+  killer.common.v1.Quantity available_quantity = 3;
+  google.protobuf.Timestamp available_date = 4;
+}
+
+// ============================================================================
+// Domain Events
+// ============================================================================
+
+// 销售订单已创建
+message SalesOrderCreatedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  SalesOrder sales_order = 4;
+}
+
+// 销售订单已更新
+message SalesOrderUpdatedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  string order_id = 4;
+  google.protobuf.FieldMask changed_fields = 5;
+  SalesOrder sales_order = 6;
+}
+
+// 销售订单状态变更
+message SalesOrderStatusChangedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  string order_id = 4;
+  string order_number = 5;
+  SalesOrderStatus old_status = 6;
+  SalesOrderStatus new_status = 7;
+  string reason = 8;
+  string changed_by = 9;
+}
+
+// 销售订单已审批
+message SalesOrderApprovedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  string order_id = 4;
+  string order_number = 5;
+  string approved_by = 6;
+  string comment = 7;
+}
+
+// 销售订单已取消
+message SalesOrderCancelledEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  string order_id = 4;
+  string order_number = 5;
+  string reason = 6;
+  string cancelled_by = 7;
+}
+
+// 行项目已添加
+message SalesOrderItemAddedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  string order_id = 4;
+  SalesOrderItem item = 5;
+}
+
+// 行项目已拒绝
+message SalesOrderItemRejectedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  string order_id = 4;
+  string item_id = 5;
+  string rejection_reason = 6;
+}
+
+// 信用检查结果
+message CreditCheckPerformedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  string order_id = 4;
+  CreditCheckResult result = 5;
+}
+
+// 信用冻结已放行
+message CreditBlockReleasedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  string order_id = 4;
+  string released_by = 5;
+  string reason = 6;
+}
+
+// 报价单已创建
+message QuotationCreatedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  Quotation quotation = 4;
+}
+
+// 报价单已转换为订单
+message QuotationConvertedEvent {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string tenant_id = 3;
+  string quotation_id = 4;
+  string quotation_number = 5;
+  string order_id = 6;
+  string order_number = 7;
 }

@@ -26,6 +26,10 @@ tower = { workspace = true }
 tokio-cron-scheduler = { workspace = true }
 uuid = { workspace = true }
 chrono = { workspace = true }
+rust_decimal = { workspace = true }
+async-trait = { workspace = true }
+prost = { workspace = true }
+prost-types = { workspace = true }
 jsonwebtoken = { workspace = true }
 opentelemetry = { workspace = true }
 opentelemetry_sdk = { workspace = true }
@@ -42,4 +46,7 @@ rules-engine = { workspace = true }
 integration = { workspace = true }
 batch-framework = { workspace = true }
 testing-utils = { workspace = true }
+
+[dev-dependencies]
+rust_decimal_macros = "1"
 

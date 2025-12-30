@@ -280,7 +280,7 @@ list-services: ## 列出所有可用服务
 # 实用工具
 # ============================================================
 
-.PHONY: watch install-tools stats migrate
+.PHONY: watch install-tools stats migrate proto-gen proto-lint proto-breaking
 
 watch: ## 监视文件变化并自动重新编译
 	@cargo watch -x check -x test
@@ -297,7 +297,24 @@ install-tools: ## 安装开发工具
 	@cargo install cargo-tarpaulin
 	@cargo install cargo-sbom
 	@brew install gh || true
+	@brew install bufbuild/buf/buf || true
 	@echo "$(GREEN)✓ 工具安装完成$(NC)"
+
+proto-gen: ## 生成 Protobuf 代码
+	@echo "$(BLUE)生成 Protobuf 代码...$(NC)"
+	@cd proto && buf generate
+	@echo "$(GREEN)✓ Protobuf 代码生成完成$(NC)"
+	@echo "$(YELLOW)生成文件位于: shared/api-contracts/src/generated/$(NC)"
+
+proto-lint: ## 检查 Protobuf 定义
+	@echo "$(BLUE)检查 Protobuf 定义...$(NC)"
+	@cd proto && buf lint
+	@echo "$(GREEN)✓ Protobuf 检查完成$(NC)"
+
+proto-breaking: ## 检查 Protobuf 破坏性变更
+	@echo "$(BLUE)检查 Protobuf 破坏性变更...$(NC)"
+	@cd proto && buf breaking --against '.git#branch=main'
+	@echo "$(GREEN)✓ 破坏性变更检查完成$(NC)"
 
 stats: ## 显示项目统计
 	@echo "$(BLUE)项目统计:$(NC)"
