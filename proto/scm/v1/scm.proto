@@ -1,10 +1,1095 @@
 syntax = "proto3";
+
 package killer.scm.v1;
 
-message PlaceholderRequest {
-  string id = 1;
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/field_mask.proto";
+import "common/v1/common.proto";
+import "materials/v1/materials.proto";
+import "warehouse/v1/warehouse.proto";
+
+// ============================================================================
+// SCM Service - 供应链管理服务
+// 基于 SAP S/4HANA Integrated Business Planning (IBP) + Advanced Planning (aATP, gATP)
+// 以及 Supply Chain Collaboration 设计
+// 覆盖：需求计划、销售与运营计划（S&OP）、库存多级优化、供应计划、响应与供应分配
+// ============================================================================
+
+service SCMService {
+
+  // ==================== Demand Planning（需求计划）====================
+  rpc CreateDemandForecast(CreateDemandForecastRequest) returns (CreateDemandForecastResponse);
+  rpc UpdateDemandForecast(UpdateDemandForecastRequest) returns (UpdateDemandForecastResponse);
+  rpc GetDemandForecast(GetDemandForecastRequest) returns (GetDemandForecastResponse);
+  rpc ListDemandForecasts(ListDemandForecastsRequest) returns (ListDemandForecastsResponse);
+  rpc RunStatisticalForecast(RunStatisticalForecastRequest) returns (RunStatisticalForecastResponse);
+
+  // ==================== Sales & Operations Planning (S&OP)====================
+  rpc CreateSOPPlan(CreateSOPPlanRequest) returns (CreateSOPPlanResponse);
+  rpc RunSOPSimulation(RunSOPSimulationRequest) returns (RunSOPSimulationResponse);
+  rpc ApproveSOPPlan(ApproveSOPPlanRequest) returns (ApproveSOPPlanResponse);
+  rpc GetSOPPlan(GetSOPPlanRequest) returns (GetSOPPlanResponse);
+
+  // ==================== Inventory Planning & Multi-Echelon Optimization====================
+  rpc CreateInventoryPolicy(CreateInventoryPolicyRequest) returns (CreateInventoryPolicyResponse);
+  rpc RunMultiEchelonInventoryOptimization(RunMultiEchelonInventoryOptimizationRequest) returns (RunMultiEchelonInventoryOptimizationResponse);
+  rpc GetSafetyStockRecommendation(GetSafetyStockRecommendationRequest) returns (GetSafetyStockRecommendationResponse);
+
+  // ==================== Supply Planning（供应计划）====================
+  rpc RunSupplyPlanningHeuristic(RunSupplyPlanningHeuristicRequest) returns (RunSupplyPlanningHeuristicResponse);
+  rpc RunSupplyPlanningOptimizer(RunSupplyPlanningOptimizerRequest) returns (RunSupplyPlanningOptimizerResponse);
+  rpc GetPlannedOrder(GetPlannedOrderRequest) returns (GetPlannedOrderResponse);
+  rpc ListPlannedOrders(ListPlannedOrdersRequest) returns (ListPlannedOrdersResponse);
+
+  // ==================== Available-to-Promise (ATP) & Response Management====================
+  rpc CheckAvailability(CheckAvailabilityRequest) returns (CheckAvailabilityResponse);
+  rpc PerformAlternativeBasedConfirmation(PerformAlternativeBasedConfirmationRequest) returns (PerformAlternativeBasedConfirmationResponse);
+  rpc CreateSupplyAssignmentRun(CreateSupplyAssignmentRunRequest) returns (CreateSupplyAssignmentRunResponse);
+
+  // ==================== Supply Network Collaboration（供应链协作）====================
+  rpc CreateSupplierCollaboration(CreateSupplierCollaborationRequest) returns (CreateSupplierCollaborationResponse);
+  rpc ConfirmSupplierCommitment(ConfirmSupplierCommitmentRequest) returns (ConfirmSupplierCommitmentResponse);
+
+  // ==================== Supply Chain Visibility & Alerts====================
+  rpc GetSupplyChainAlert(GetSupplyChainAlertRequest) returns (GetSupplyChainAlertResponse);
+  rpc ListSupplyChainAlerts(ListSupplyChainAlertsRequest) returns (ListSupplyChainAlertsResponse);
+
+  // ==================== Supply Chain Network Model（供应链网络模型）====================
+  rpc CreateNetworkNode(CreateNetworkNodeRequest) returns (CreateNetworkNodeResponse);
+  rpc GetNetworkNode(GetNetworkNodeRequest) returns (GetNetworkNodeResponse);
+  rpc ListNetworkNodes(ListNetworkNodesRequest) returns (ListNetworkNodesResponse);
+
+  rpc CreateNetworkLane(CreateNetworkLaneRequest) returns (CreateNetworkLaneResponse);
+  rpc GetNetworkLane(GetNetworkLaneRequest) returns (GetNetworkLaneResponse);
+  rpc ListNetworkLanes(ListNetworkLanesRequest) returns (ListNetworkLanesResponse);
+
+  rpc CreateMultiLevelBOM(CreateMultiLevelBOMRequest) returns (CreateMultiLevelBOMResponse);
+  rpc ExplodeBOM(ExplodeBOMRequest) returns (ExplodeBOMResponse);
+
+  // ==================== Constrained Planning（约束规划） & DDMRP====================
+  rpc RunConstrainedPlanning(RunConstrainedPlanningRequest) returns (RunConstrainedPlanningResponse);
+  rpc CreateDDMRPBuffer(CreateDDMRPBufferRequest) returns (CreateDDMRPBufferResponse);
+  rpc AdjustDDMRPBuffer(AdjustDDMRPBufferRequest) returns (AdjustDDMRPBufferResponse);
+  rpc GetDDMRPBuffer(GetDDMRPBufferRequest) returns (GetDDMRPBufferResponse);
+
+  // ==================== Supply Chain Control Tower（控制塔） & Advanced Monitoring====================
+  rpc CreateAlertRule(CreateAlertRuleRequest) returns (CreateAlertRuleResponse);
+  rpc GetAlertRule(GetAlertRuleRequest) returns (GetAlertRuleResponse);
+  rpc ListAlertRules(ListAlertRulesRequest) returns (ListAlertRulesResponse);
+
+  rpc GetSupplyChainKPI(GetSupplyChainKPIRequest) returns (GetSupplyChainKPIResponse);
+  rpc RunWhatIfScenario(RunWhatIfScenarioRequest) returns (RunWhatIfScenarioResponse);
+
+  // ==================== Advanced Collaboration（高级协作）====================
+  rpc CreateVMICollaboration(CreateVMICollaborationRequest) returns (CreateVMICollaborationResponse);
+  rpc ShareForecastWithSupplier(ShareForecastWithSupplierRequest) returns (ShareForecastWithSupplierResponse);
+  rpc CreateCustomerCollaboration(CreateCustomerCollaborationRequest) returns (CreateCustomerCollaborationResponse);
+
+  // ==================== Sustainability Planning（可持续性规划）====================
+  rpc RunSustainabilityOptimization(RunSustainabilityOptimizationRequest) returns (RunSustainabilityOptimizationResponse);
+  rpc GetCarbonFootprint(GetCarbonFootprintRequest) returns (GetCarbonFootprintResponse);
+
+  // ==================== External Integration（外部集成）====================
+  rpc IntegrateWithEDI(IntegrateWithEDIRequest) returns (IntegrateWithEDIResponse);
+
+  // ==================== Forecast Accuracy & Decomposition====================
+  rpc CalculateForecastAccuracy(CalculateForecastAccuracyRequest) returns (CalculateForecastAccuracyResponse);
+  rpc RunPromotionDecomposition(RunPromotionDecompositionRequest) returns (RunPromotionDecompositionResponse);
+
+  // ==================== Network Optimization（网络优化）====================
+  rpc RunNetworkDesignOptimization(RunNetworkDesignOptimizationRequest) returns (RunNetworkDesignOptimizationResponse);
 }
 
-message PlaceholderResponse {
-  string message = 1;
+// ============================================================================
+// Enums
+// ============================================================================
+
+enum ForecastModel {
+  FORECAST_MODEL_UNSPECIFIED = 0;
+  FORECAST_MODEL_MOVING_AVERAGE = 1;
+  FORECAST_MODEL_EXPONENTIAL_SMOOTHING = 2;
+  FORECAST_MODEL_HOLT_WINTERS = 3;
+  FORECAST_MODEL_ARIMA = 4;
+  FORECAST_MODEL_ML_BASED = 5;
+}
+
+enum PlanningHorizon {
+  PLANNING_HORIZON_UNSPECIFIED = 0;
+  PLANNING_HORIZON_SHORT_TERM = 1;  // 0-3 months
+  PLANNING_HORIZON_MEDIUM_TERM = 2; // 3-18 months
+  PLANNING_HORIZON_LONG_TERM = 3;   // 18+ months
+}
+
+enum InventoryPolicyType {
+  INVENTORY_POLICY_UNSPECIFIED = 0;
+  INVENTORY_POLICY_SAFETY_STOCK = 1;
+  INVENTORY_POLICY_REORDER_POINT = 2;
+  INVENTORY_POLICY_MIN_MAX = 3;
+  INVENTORY_POLICY_TIME_PHASING = 4;
+}
+
+enum SupplyPlanningMode {
+  SUPPLY_PLANNING_MODE_UNSPECIFIED = 0;
+  SUPPLY_PLANNING_MODE_HEURISTIC = 1;
+  SUPPLY_PLANNING_MODE_OPTIMIZER = 2;
+  SUPPLY_PLANNING_MODE_CONSTRAINED = 3;
+}
+
+enum ATPCheckMode {
+  ATP_CHECK_MODE_UNSPECIFIED = 0;
+  ATP_CHECK_MODE_BASIC = 1;
+  ATP_CHECK_MODE_ADVANCED = 2;      // aATP
+  ATP_CHECK_MODE_GLOBAL = 3;        // gATP with alternative sourcing
+}
+
+enum AlertSeverity {
+  ALERT_SEVERITY_UNSPECIFIED = 0;
+  ALERT_SEVERITY_LOW = 1;
+  ALERT_SEVERITY_MEDIUM = 2;
+  ALERT_SEVERITY_HIGH = 3;
+  ALERT_SEVERITY_CRITICAL = 4;
+}
+
+// ============================================================================
+// Demand Planning（需求计划）
+// ============================================================================
+
+message DemandForecast {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3;
+  string location_id = 4; // Plant / DC / Customer
+  string forecast_model = 5;
+  repeated TimeSeriesValue forecast_values = 6;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message TimeSeriesValue {
+  google.protobuf.Timestamp period_start = 1; // 周或月开始
+  double forecast_quantity = 2;
+  double lower_bound = 3;
+  double upper_bound = 4;
+  double adjusted_quantity = 5; // 手动调整后值
+}
+
+message CreateDemandForecastRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string location_id = 3;
+  string forecast_model = 4;
+  repeated TimeSeriesValue values = 5;
+  string created_by = 100;
+}
+
+message CreateDemandForecastResponse {
+  DemandForecast forecast = 1;
+}
+
+message UpdateDemandForecastRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  DemandForecast forecast = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+
+message UpdateDemandForecastResponse {
+  DemandForecast forecast = 1;
+}
+
+message GetDemandForecastRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string location_id = 3;
+}
+
+message GetDemandForecastResponse {
+  DemandForecast forecast = 1;
+}
+
+message ListDemandForecastsRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string location_id = 3;
+  killer.common.v1.PageRequest pagination = 4;
+}
+
+message ListDemandForecastsResponse {
+  repeated DemandForecast forecasts = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+message RunStatisticalForecastRequest {
+  string tenant_id = 1;
+  repeated string material_ids = 2;
+  string location_id = 3;
+  ForecastModel model = 4;
+  google.protobuf.Timestamp history_from = 5;
+  google.protobuf.Timestamp forecast_to = 6;
+  string executed_by = 100;
+}
+
+message RunStatisticalForecastResponse {
+  int32 processed_count = 1;
+  repeated DemandForecast generated_forecasts = 2;
+}
+
+// ============================================================================
+// Sales & Operations Planning (S&OP)
+// ============================================================================
+
+message SOPPlan {
+  string id = 1;
+  string tenant_id = 2;
+  string plan_version = 3; // 如 "2025_V1"
+  PlanningHorizon horizon = 4;
+  repeated SOPKeyFigure key_figures = 5;
+  string status = 6; // "DRAFT", "SIMULATED", "APPROVED"
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message SOPKeyFigure {
+  string material_id = 1;
+  string location_id = 2;
+  google.protobuf.Timestamp period = 3;
+  double demand = 4;
+  double supply = 5;
+  double inventory = 6;
+  double revenue = 7;
+  double cost = 8;
+}
+
+message CreateSOPPlanRequest {
+  string tenant_id = 1;
+  string plan_version = 2;
+  PlanningHorizon horizon = 3;
+  string created_by = 100;
+}
+
+message CreateSOPPlanResponse {
+  SOPPlan plan = 1;
+}
+
+message RunSOPSimulationRequest {
+  string tenant_id = 1;
+  string plan_id = 2;
+  string scenario_name = 3;
+  string executed_by = 100;
+}
+
+message RunSOPSimulationResponse {
+  SOPPlan simulated_plan = 1;
+  repeated SOPAlert alerts = 2;
+}
+
+message ApproveSOPPlanRequest {
+  string tenant_id = 1;
+  string plan_id = 2;
+  string approved_by = 100;
+}
+
+message ApproveSOPPlanResponse {
+  SOPPlan plan = 1;
+}
+
+message GetSOPPlanRequest {
+  string tenant_id = 1;
+  string plan_version = 2;
+}
+
+message GetSOPPlanResponse {
+  SOPPlan plan = 1;
+}
+
+// ============================================================================
+// Inventory Planning
+// ============================================================================
+
+message InventoryPolicy {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3;
+  string location_id = 4;
+  InventoryPolicyType policy_type = 5;
+  double safety_stock = 6;
+  double reorder_point = 7;
+  double min_stock = 8;
+  double max_stock = 9;
+  int32 lead_time_days = 10;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateInventoryPolicyRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string location_id = 3;
+  InventoryPolicyType policy_type = 4;
+  double safety_stock = 5;
+  double reorder_point = 6;
+  double min_stock = 7;
+  double max_stock = 8;
+  int32 lead_time_days = 9;
+  string created_by = 100;
+}
+
+message CreateInventoryPolicyResponse {
+  InventoryPolicy policy = 1;
+}
+
+message RunMultiEchelonInventoryOptimizationRequest {
+  string tenant_id = 1;
+  repeated string material_ids = 2;
+  string network_scope = 3; // 如 "GLOBAL" or specific BOM levels
+  string executed_by = 100;
+}
+
+message RunMultiEchelonInventoryOptimizationResponse {
+  repeated InventoryPolicy recommended_policies = 1;
+}
+
+message GetSafetyStockRecommendationRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string location_id = 3;
+}
+
+message GetSafetyStockRecommendationResponse {
+  double recommended_safety_stock = 1;
+  double service_level_target = 2;
+}
+
+// ============================================================================
+// Supply Planning
+// ============================================================================
+
+message PlannedOrder {
+  string id = 1;
+  string tenant_id = 2;
+  string order_number = 3;
+  string material_id = 4;
+  string plant_code = 5;
+  double quantity = 6;
+  google.protobuf.Timestamp requirement_date = 7;
+  google.protobuf.Timestamp planned_start = 8;
+  google.protobuf.Timestamp planned_finish = 9;
+  string order_type = 10; // "PRODUCTION", "PURCHASE", "TRANSFER"
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message RunSupplyPlanningHeuristicRequest {
+  string tenant_id = 1;
+  PlanningHorizon horizon = 2;
+  string executed_by = 100;
+}
+
+message RunSupplyPlanningHeuristicResponse {
+  repeated PlannedOrder planned_orders = 1;
+}
+
+message RunSupplyPlanningOptimizerRequest {
+  string tenant_id = 1;
+  PlanningHorizon horizon = 2;
+  string objective = 3; // "MIN_COST", "MAX_SERVICE_LEVEL"
+  string executed_by = 100;
+}
+
+message RunSupplyPlanningOptimizerResponse {
+  repeated PlannedOrder planned_orders = 1;
+  double total_cost = 2;
+}
+
+message GetPlannedOrderRequest {
+  string tenant_id = 1;
+  string order_number = 2;
+}
+
+message GetPlannedOrderResponse {
+  PlannedOrder order = 1;
+}
+
+message ListPlannedOrdersRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+  killer.common.v1.PageRequest pagination = 4;
+}
+
+message ListPlannedOrdersResponse {
+  repeated PlannedOrder orders = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Available-to-Promise & Response Management
+// ============================================================================
+
+message AvailabilityCheckResult {
+  string material_id = 1;
+  double requested_quantity = 2;
+  google.protobuf.Timestamp requested_date = 3;
+  double confirmed_quantity = 4;
+  google.protobuf.Timestamp confirmed_date = 5;
+  repeated AlternativeSource alternatives = 6;
+}
+
+message AlternativeSource {
+  string source_location = 1;
+  double available_quantity = 2;
+  google.protobuf.Timestamp available_date = 3;
+  double transportation_lead_time_days = 4;
+}
+
+message CheckAvailabilityRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  double quantity = 3;
+  google.protobuf.Timestamp requested_date = 4;
+  ATPCheckMode mode = 5;
+}
+
+message CheckAvailabilityResponse {
+  AvailabilityCheckResult result = 1;
+}
+
+message PerformAlternativeBasedConfirmationRequest {
+  string tenant_id = 1;
+  string sales_order_item_id = 2;
+  string selected_alternative_source = 3;
+  string confirmed_by = 100;
+}
+
+message PerformAlternativeBasedConfirmationResponse {
+  AvailabilityCheckResult confirmed_result = 1;
+}
+
+message CreateSupplyAssignmentRunRequest {
+  string tenant_id = 1;
+  repeated string sales_order_item_ids = 2;
+  string executed_by = 100;
+}
+
+message CreateSupplyAssignmentRunResponse {
+  int32 assigned_count = 1;
+  repeated AvailabilityCheckResult results = 2;
+}
+
+// ============================================================================
+// Supply Chain Collaboration
+// ============================================================================
+
+message SupplierCollaborationRequest {
+  string id = 1;
+  string tenant_id = 2;
+  string vendor_id = 3;
+  string material_id = 4;
+  double requested_quantity = 5;
+  google.protobuf.Timestamp requested_delivery_date = 6;
+  string status = 7; // "SENT", "COMMITTED", "REJECTED"
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateSupplierCollaborationRequest {
+  string tenant_id = 1;
+  string vendor_id = 2;
+  string material_id = 3;
+  double quantity = 4;
+  google.protobuf.Timestamp delivery_date = 5;
+  string created_by = 100;
+}
+
+message CreateSupplierCollaborationResponse {
+  SupplierCollaborationRequest request = 1;
+}
+
+message ConfirmSupplierCommitmentRequest {
+  string tenant_id = 1;
+  string collaboration_request_id = 2;
+  double committed_quantity = 3;
+  google.protobuf.Timestamp committed_date = 4;
+  string committed_by_vendor = 100;
+}
+
+message ConfirmSupplierCommitmentResponse {
+  SupplierCollaborationRequest request = 1;
+  PlannedOrder generated_order = 2;
+}
+
+// ============================================================================
+// Supply Chain Alerts & Visibility
+// ============================================================================
+
+message SupplyChainAlert {
+  string id = 1;
+  string tenant_id = 2;
+  AlertSeverity severity = 3;
+  string alert_type = 4; // "STOCKOUT_RISK", "DELAY", "EXCESS_INVENTORY"
+  string material_id = 5;
+  string location_id = 6;
+  string description = 7;
+  google.protobuf.Timestamp detected_at = 8;
+  bool resolved = 9;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message SOPAlert {
+  string alert_type = 1;
+  string description = 2;
+  AlertSeverity severity = 3;
+}
+
+message GetSupplyChainAlertRequest {
+  string tenant_id = 1;
+  string alert_id = 2;
+}
+
+message GetSupplyChainAlertResponse {
+  SupplyChainAlert alert = 1;
+}
+
+message ListSupplyChainAlertsRequest {
+  string tenant_id = 1;
+  AlertSeverity min_severity = 2;
+  bool only_unresolved = 3;
+  killer.common.v1.PageRequest pagination = 4;
+}
+
+message ListSupplyChainAlertsResponse {
+  repeated SupplyChainAlert alerts = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Supply Chain Network Model（供应链网络模型）
+// ============================================================================
+
+enum NodeType {
+  NODE_TYPE_UNSPECIFIED = 0;
+  NODE_TYPE_SUPPLIER = 1;
+  NODE_TYPE_PLANT = 2;
+  NODE_TYPE_DISTRIBUTION_CENTER = 3;
+  NODE_TYPE_CUSTOMER = 4;
+}
+
+message NetworkNode {
+  string id = 1;
+  string tenant_id = 2;
+  string node_id = 3; // 如 "PLANT_1000"
+  NodeType node_type = 4;
+  string location = 5; // 地理位置
+  double capacity = 6; // 产能/存储容量
+  killer.common.v1.Money fixed_cost = 7;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateNetworkNodeRequest {
+  string tenant_id = 1;
+  string node_id = 2;
+  NodeType node_type = 3;
+  string location = 4;
+  double capacity = 5;
+  killer.common.v1.Money fixed_cost = 6;
+  string created_by = 100;
+}
+
+message CreateNetworkNodeResponse {
+  NetworkNode node = 1;
+}
+
+message GetNetworkNodeRequest {
+  string tenant_id = 1;
+  string node_id = 2;
+}
+
+message GetNetworkNodeResponse {
+  NetworkNode node = 1;
+}
+
+message ListNetworkNodesRequest {
+  string tenant_id = 1;
+  NodeType node_type = 2;
+  killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListNetworkNodesResponse {
+  repeated NetworkNode nodes = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+message NetworkLane {
+  string id = 1;
+  string tenant_id = 2;
+  string from_node_id = 3;
+  string to_node_id = 4;
+  int32 lead_time_days = 5;
+  killer.common.v1.Money transportation_cost_per_unit = 6;
+  double capacity_per_period = 7;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateNetworkLaneRequest {
+  string tenant_id = 1;
+  string from_node_id = 2;
+  string to_node_id = 3;
+  int32 lead_time_days = 4;
+  killer.common.v1.Money transportation_cost_per_unit = 5;
+  double capacity_per_period = 6;
+  string created_by = 100;
+}
+
+message CreateNetworkLaneResponse {
+  NetworkLane lane = 1;
+}
+
+message GetNetworkLaneRequest {
+  string tenant_id = 1;
+  string from_node_id = 2;
+  string to_node_id = 3;
+}
+
+message GetNetworkLaneResponse {
+  NetworkLane lane = 1;
+}
+
+message ListNetworkLanesRequest {
+  string tenant_id = 1;
+  string from_node_id = 2;
+  killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListNetworkLanesResponse {
+  repeated NetworkLane lanes = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+message MultiLevelBOM {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3; // 顶层物料
+  repeated BOMLevel levels = 4;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message BOMLevel {
+  int32 level = 1;
+  string component_material_id = 2;
+  double quantity_per_parent = 3;
+}
+
+message CreateMultiLevelBOMRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  repeated BOMLevel levels = 3;
+  string created_by = 100;
+}
+
+message CreateMultiLevelBOMResponse {
+  MultiLevelBOM bom = 1;
+}
+
+message ExplodeBOMRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  double top_level_quantity = 3;
+}
+
+message ExplodedBOM {
+  repeated ExplodedComponent components = 1;
+}
+
+message ExplodedComponent {
+  string material_id = 1;
+  double required_quantity = 2;
+  int32 level = 3;
+}
+
+message ExplodeBOMResponse {
+  ExplodedBOM exploded_bom = 1;
+}
+
+// ============================================================================
+// Constrained Planning & DDMRP
+// ============================================================================
+
+message Constraint {
+  string constraint_type = 1; // "CAPACITY", "MATERIAL", "TRANSPORT"
+  string constrained_object_id = 2; // Node/Lane/Material
+  double max_value = 3; // 最大产能/可用量
+}
+
+message RunConstrainedPlanningRequest {
+  string tenant_id = 1;
+  PlanningHorizon horizon = 2;
+  repeated Constraint constraints = 3;
+  string executed_by = 100;
+}
+
+message RunConstrainedPlanningResponse {
+  repeated PlannedOrder planned_orders = 1;
+  repeated ConstraintViolation violations = 2;
+}
+
+message ConstraintViolation {
+  string constraint_id = 1;
+  double violated_by = 2;
+}
+
+message DDMRPBuffer {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3;
+  string location_id = 4;
+  double red_zone = 5; // 红色缓冲区
+  double yellow_zone = 6;
+  double green_zone = 7;
+  double average_daily_usage = 8;
+  int32 lead_time_factor = 9;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateDDMRPBufferRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string location_id = 3;
+  double red_zone = 4;
+  double yellow_zone = 5;
+  double green_zone = 6;
+  double average_daily_usage = 7;
+  int32 lead_time_factor = 8;
+  string created_by = 100;
+}
+
+message CreateDDMRPBufferResponse {
+  DDMRPBuffer buffer = 1;
+}
+
+message AdjustDDMRPBufferRequest {
+  string tenant_id = 1;
+  string buffer_id = 2;
+  double new_adu = 3; // 新平均日用量
+  string adjusted_by = 100;
+}
+
+message AdjustDDMRPBufferResponse {
+  DDMRPBuffer buffer = 1;
+}
+
+message GetDDMRPBufferRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string location_id = 3;
+}
+
+message GetDDMRPBufferResponse {
+  DDMRPBuffer buffer = 1;
+}
+
+// ============================================================================
+// Supply Chain Control Tower & Monitoring
+// ============================================================================
+
+message AlertRule {
+  string id = 1;
+  string tenant_id = 2;
+  string rule_name = 3;
+  string condition = 4; // 如 "safety_stock < threshold"
+  AlertSeverity severity = 5;
+  string notification_channel = 6; // "EMAIL", "APP"
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateAlertRuleRequest {
+  string tenant_id = 1;
+  string rule_name = 2;
+  string condition = 3;
+  AlertSeverity severity = 4;
+  string notification_channel = 5;
+  string created_by = 100;
+}
+
+message CreateAlertRuleResponse {
+  AlertRule rule = 1;
+}
+
+message GetAlertRuleRequest {
+  string tenant_id = 1;
+  string rule_id = 2;
+}
+
+message GetAlertRuleResponse {
+  AlertRule rule = 1;
+}
+
+message ListAlertRulesRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+}
+
+message ListAlertRulesResponse {
+  repeated AlertRule rules = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+enum KPIMetric {
+  KPI_METRIC_UNSPECIFIED = 0;
+  KPI_METRIC_SERVICE_LEVEL = 1;
+  KPI_METRIC_INVENTORY_TURNOVER = 2;
+  KPI_METRIC_FORECAST_ACCURACY = 3;
+  KPI_METRIC_PLAN_ADHERENCE = 4;
+}
+
+message SupplyChainKPI {
+  KPIMetric metric = 1;
+  double value = 2;
+  double target = 3;
+  google.protobuf.Timestamp calculated_at = 4;
+}
+
+message GetSupplyChainKPIRequest {
+  string tenant_id = 1;
+  KPIMetric metric = 2;
+  google.protobuf.Timestamp from_date = 3;
+  google.protobuf.Timestamp to_date = 4;
+}
+
+message GetSupplyChainKPIResponse {
+  SupplyChainKPI kpi = 1;
+}
+
+message WhatIfScenario {
+  string id = 1;
+  string tenant_id = 2;
+  string scenario_name = 3;
+  string base_plan_id = 4; // 基于哪个计划
+  repeated ScenarioChange changes = 5;
+  repeated PlannedOrder simulated_orders = 6;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message ScenarioChange {
+  string change_type = 1; // "DEMAND_INCREASE", "SUPPLY_DELAY"
+  string object_id = 2;
+  double value = 3;
+}
+
+message RunWhatIfScenarioRequest {
+  string tenant_id = 1;
+  string base_plan_id = 2;
+  string scenario_name = 3;
+  repeated ScenarioChange changes = 4;
+  string executed_by = 100;
+}
+
+message RunWhatIfScenarioResponse {
+  WhatIfScenario scenario = 1;
+}
+
+// ============================================================================
+// Advanced Collaboration
+// ============================================================================
+
+message VMICollaboration {
+  string id = 1;
+  string tenant_id = 2;
+  string vendor_id = 3;
+  string material_id = 4;
+  string location_id = 5;
+  double min_stock = 6;
+  double max_stock = 7;
+  string status = 8;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateVMICollaborationRequest {
+  string tenant_id = 1;
+  string vendor_id = 2;
+  string material_id = 3;
+  string location_id = 4;
+  double min_stock = 5;
+  double max_stock = 6;
+  string created_by = 100;
+}
+
+message CreateVMICollaborationResponse {
+  VMICollaboration vmi = 1;
+}
+
+message ShareForecastWithSupplierRequest {
+  string tenant_id = 1;
+  string forecast_id = 2;
+  string vendor_id = 3;
+  string shared_by = 100;
+}
+
+message ShareForecastWithSupplierResponse {
+  DemandForecast shared_forecast = 1;
+}
+
+message CustomerCollaboration {
+  string id = 1;
+  string tenant_id = 2;
+  string customer_id = 3;
+  string material_id = 4;
+  string forecast_sharing = 5; // "WEEKLY", "MONTHLY"
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateCustomerCollaborationRequest {
+  string tenant_id = 1;
+  string customer_id = 2;
+  string material_id = 3;
+  string forecast_sharing = 4;
+  string created_by = 100;
+}
+
+message CreateCustomerCollaborationResponse {
+  CustomerCollaboration collaboration = 1;
+}
+
+// ============================================================================
+// Sustainability Planning
+// ============================================================================
+
+message SustainabilityOptimizationResult {
+  repeated PlannedOrder optimized_orders = 1;
+  double total_carbon_emission = 2;
+  double reduction_percent = 3;
+}
+
+message RunSustainabilityOptimizationRequest {
+  string tenant_id = 1;
+  PlanningHorizon horizon = 2;
+  double carbon_target = 3;
+  string executed_by = 100;
+}
+
+message RunSustainabilityOptimizationResponse {
+  SustainabilityOptimizationResult result = 1;
+}
+
+message GetCarbonFootprintRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string location_id = 3;
+}
+
+message CarbonFootprint {
+  double total_emission = 1; // kg CO2e
+  repeated EmissionBreakdown breakdown = 2;
+}
+
+message EmissionBreakdown {
+  string source = 1; // "PRODUCTION", "TRANSPORT"
+  double emission = 2;
+}
+
+message GetCarbonFootprintResponse {
+  CarbonFootprint footprint = 1;
+}
+
+// ============================================================================
+// External Integration (EDI 示例)
+// ============================================================================
+
+message EDIIntegration {
+  string id = 1;
+  string tenant_id = 2;
+  string partner_id = 3; // 供应商/客户ID
+  string message_type = 4; // "850" PO, "856" ASN
+  string content = 5; // XML/EDIFACT 内容
+  string status = 6; // "SENT", "RECEIVED", "PROCESSED"
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message IntegrateWithEDIRequest {
+  string tenant_id = 1;
+  string partner_id = 2;
+  string message_type = 3;
+  string content = 4;
+  string integrated_by = 100;
+}
+
+message IntegrateWithEDIResponse {
+  EDIIntegration integration = 1;
+  killer.materials.v1.PurchaseOrder generated_po = 2; // 示例输出
+}
+
+// ============================================================================
+// Forecast Accuracy & Promotion Decomposition
+// ============================================================================
+
+message ForecastAccuracy {
+  double mape = 1; // Mean Absolute Percentage Error
+  double bias = 2;
+  double accuracy = 3; // %
+}
+
+message CalculateForecastAccuracyRequest {
+  string tenant_id = 1;
+  string forecast_id = 2;
+  google.protobuf.Timestamp from_date = 3;
+  google.protobuf.Timestamp to_date = 4;
+}
+
+message CalculateForecastAccuracyResponse {
+  ForecastAccuracy accuracy = 1;
+}
+
+message PromotionDecomposition {
+  repeated TimeSeriesValue baseline = 1;
+  repeated TimeSeriesValue promotion_impact = 2;
+}
+
+message RunPromotionDecompositionRequest {
+  string tenant_id = 1;
+  string forecast_id = 2;
+  repeated PromotionEvent events = 3;
+  string executed_by = 100;
+}
+
+message PromotionEvent {
+  google.protobuf.Timestamp start_date = 1;
+  google.protobuf.Timestamp end_date = 2;
+  string event_type = 3; // "DISCOUNT", "CAMPAIGN"
+}
+
+message RunPromotionDecompositionResponse {
+  PromotionDecomposition decomposition = 1;
+}
+
+// ============================================================================
+// Network Design Optimization
+// ============================================================================
+
+message NetworkDesignResult {
+  repeated NetworkNode optimized_nodes = 1;
+  repeated NetworkLane optimized_lanes = 2;
+  killer.common.v1.Money total_cost = 3;
+  double service_level = 4;
+}
+
+message RunNetworkDesignOptimizationRequest {
+  string tenant_id = 1;
+  int32 planning_years = 2;
+  string objective = 3; // "MIN_COST", "MAX_COVERAGE"
+  string executed_by = 100;
+}
+
+message RunNetworkDesignOptimizationResponse {
+  NetworkDesignResult result = 1;
 }
