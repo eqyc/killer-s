@@ -29,11 +29,11 @@ pub struct BusinessPartner {
     pub roles: ::prost::alloc::vec::Vec<BusinessPartnerRole>,
     /// Contact information
     #[prost(message, repeated, tag="8")]
-    pub addresses: ::prost::alloc::vec::Vec<crate::generated::killer_common_v1::Address>,
+    pub addresses: ::prost::alloc::vec::Vec<super::super::common::v1::Address>,
     #[prost(message, repeated, tag="9")]
-    pub contacts: ::prost::alloc::vec::Vec<crate::generated::killer_common_v1::ContactInfo>,
+    pub contacts: ::prost::alloc::vec::Vec<super::super::common::v1::ContactInfo>,
     #[prost(message, repeated, tag="10")]
-    pub bank_accounts: ::prost::alloc::vec::Vec<crate::generated::killer_common_v1::BankAccount>,
+    pub bank_accounts: ::prost::alloc::vec::Vec<super::super::common::v1::BankAccount>,
     /// Tax information
     #[prost(message, repeated, tag="11")]
     pub tax_info: ::prost::alloc::vec::Vec<TaxInfo>,
@@ -47,7 +47,7 @@ pub struct BusinessPartner {
     pub tenant_id: ::prost::alloc::string::String,
     /// Audit
     #[prost(message, optional, tag="15")]
-    pub audit: ::core::option::Option<crate::generated::killer_common_v1::AuditInfo>,
+    pub audit: ::core::option::Option<super::super::common::v1::AuditInfo>,
     /// Version for optimistic locking
     #[prost(int64, tag="16")]
     pub version: i64,
@@ -135,7 +135,7 @@ pub struct CustomerRoleData {
     #[prost(string, tag="6")]
     pub price_list: ::prost::alloc::string::String,
     #[prost(message, optional, tag="7")]
-    pub credit_limit: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub credit_limit: ::core::option::Option<super::super::common::v1::Money>,
 }
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -206,9 +206,9 @@ pub struct CreateBusinessPartnerRequest {
     #[prost(enumeration="BusinessPartnerRoleType", repeated, tag="5")]
     pub initial_roles: ::prost::alloc::vec::Vec<i32>,
     #[prost(message, repeated, tag="6")]
-    pub addresses: ::prost::alloc::vec::Vec<crate::generated::killer_common_v1::Address>,
+    pub addresses: ::prost::alloc::vec::Vec<super::super::common::v1::Address>,
     #[prost(message, repeated, tag="7")]
-    pub contacts: ::prost::alloc::vec::Vec<crate::generated::killer_common_v1::ContactInfo>,
+    pub contacts: ::prost::alloc::vec::Vec<super::super::common::v1::ContactInfo>,
     #[prost(string, tag="8")]
     pub industry_code: ::prost::alloc::string::String,
 }
@@ -273,7 +273,7 @@ pub struct ListBusinessPartnersRequest {
     #[prost(string, tag="1")]
     pub tenant_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag="2")]
-    pub pagination: ::core::option::Option<crate::generated::killer_common_v1::PageRequest>,
+    pub pagination: ::core::option::Option<super::super::common::v1::PageRequest>,
     #[prost(message, optional, tag="3")]
     pub filter: ::core::option::Option<BusinessPartnerFilter>,
     /// e.g., \["bp_number", "-created_at"\]
@@ -300,7 +300,7 @@ pub struct ListBusinessPartnersResponse {
     #[prost(message, repeated, tag="1")]
     pub business_partners: ::prost::alloc::vec::Vec<BusinessPartner>,
     #[prost(message, optional, tag="2")]
-    pub pagination: ::core::option::Option<crate::generated::killer_common_v1::PageResponse>,
+    pub pagination: ::core::option::Option<super::super::common::v1::PageResponse>,
 }
 /// Search (full-text)
 #[allow(clippy::derive_partial_eq_without_eq)]
@@ -312,7 +312,7 @@ pub struct SearchBusinessPartnersRequest {
     #[prost(string, tag="2")]
     pub query: ::prost::alloc::string::String,
     #[prost(message, optional, tag="3")]
-    pub pagination: ::core::option::Option<crate::generated::killer_common_v1::PageRequest>,
+    pub pagination: ::core::option::Option<super::super::common::v1::PageRequest>,
     #[prost(message, optional, tag="4")]
     pub filter: ::core::option::Option<BusinessPartnerFilter>,
 }
@@ -322,7 +322,7 @@ pub struct SearchBusinessPartnersResponse {
     #[prost(message, repeated, tag="1")]
     pub results: ::prost::alloc::vec::Vec<BusinessPartnerSearchResult>,
     #[prost(message, optional, tag="2")]
-    pub pagination: ::core::option::Option<crate::generated::killer_common_v1::PageResponse>,
+    pub pagination: ::core::option::Option<super::super::common::v1::PageResponse>,
 }
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -397,7 +397,7 @@ pub struct AddBusinessPartnerAddressRequest {
     #[prost(string, tag="2")]
     pub business_partner_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag="3")]
-    pub address: ::core::option::Option<crate::generated::killer_common_v1::Address>,
+    pub address: ::core::option::Option<super::super::common::v1::Address>,
 }
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -413,7 +413,7 @@ pub struct UpdateBusinessPartnerAddressRequest {
     #[prost(string, tag="2")]
     pub business_partner_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag="3")]
-    pub address: ::core::option::Option<crate::generated::killer_common_v1::Address>,
+    pub address: ::core::option::Option<super::super::common::v1::Address>,
 }
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -446,7 +446,7 @@ pub struct AddBusinessPartnerBankAccountRequest {
     #[prost(string, tag="2")]
     pub business_partner_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag="3")]
-    pub bank_account: ::core::option::Option<crate::generated::killer_common_v1::BankAccount>,
+    pub bank_account: ::core::option::Option<super::super::common::v1::BankAccount>,
 }
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]

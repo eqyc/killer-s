@@ -92,9 +92,9 @@ pub mod sales_service_client {
         }
         pub async fn create_sales_order(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::CreateSalesOrderRequest>,
+            request: impl tonic::IntoRequest<super::CreateSalesOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::CreateSalesOrderResponse>,
+            tonic::Response<super::CreateSalesOrderResponse>,
             tonic::Status,
         > {
             self.inner
@@ -118,9 +118,9 @@ pub mod sales_service_client {
         }
         pub async fn get_sales_order(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::GetSalesOrderRequest>,
+            request: impl tonic::IntoRequest<super::GetSalesOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::GetSalesOrderResponse>,
+            tonic::Response<super::GetSalesOrderResponse>,
             tonic::Status,
         > {
             self.inner
@@ -144,9 +144,9 @@ pub mod sales_service_client {
         }
         pub async fn update_sales_order(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::UpdateSalesOrderRequest>,
+            request: impl tonic::IntoRequest<super::UpdateSalesOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::UpdateSalesOrderResponse>,
+            tonic::Response<super::UpdateSalesOrderResponse>,
             tonic::Status,
         > {
             self.inner
@@ -170,9 +170,9 @@ pub mod sales_service_client {
         }
         pub async fn list_sales_orders(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::ListSalesOrdersRequest>,
+            request: impl tonic::IntoRequest<super::ListSalesOrdersRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::ListSalesOrdersResponse>,
+            tonic::Response<super::ListSalesOrdersResponse>,
             tonic::Status,
         > {
             self.inner
@@ -196,9 +196,9 @@ pub mod sales_service_client {
         }
         pub async fn search_sales_orders(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::SearchSalesOrdersRequest>,
+            request: impl tonic::IntoRequest<super::SearchSalesOrdersRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::SearchSalesOrdersResponse>,
+            tonic::Response<super::SearchSalesOrdersResponse>,
             tonic::Status,
         > {
             self.inner
@@ -222,9 +222,9 @@ pub mod sales_service_client {
         }
         pub async fn cancel_sales_order(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::CancelSalesOrderRequest>,
+            request: impl tonic::IntoRequest<super::CancelSalesOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::CancelSalesOrderResponse>,
+            tonic::Response<super::CancelSalesOrderResponse>,
             tonic::Status,
         > {
             self.inner
@@ -248,9 +248,9 @@ pub mod sales_service_client {
         }
         pub async fn add_sales_order_item(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::AddSalesOrderItemRequest>,
+            request: impl tonic::IntoRequest<super::AddSalesOrderItemRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::AddSalesOrderItemResponse>,
+            tonic::Response<super::AddSalesOrderItemResponse>,
             tonic::Status,
         > {
             self.inner
@@ -274,9 +274,9 @@ pub mod sales_service_client {
         }
         pub async fn update_sales_order_item(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::UpdateSalesOrderItemRequest>,
+            request: impl tonic::IntoRequest<super::UpdateSalesOrderItemRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::UpdateSalesOrderItemResponse>,
+            tonic::Response<super::UpdateSalesOrderItemResponse>,
             tonic::Status,
         > {
             self.inner
@@ -303,9 +303,9 @@ pub mod sales_service_client {
         }
         pub async fn remove_sales_order_item(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::RemoveSalesOrderItemRequest>,
+            request: impl tonic::IntoRequest<super::RemoveSalesOrderItemRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::RemoveSalesOrderItemResponse>,
+            tonic::Response<super::RemoveSalesOrderItemResponse>,
             tonic::Status,
         > {
             self.inner
@@ -332,9 +332,9 @@ pub mod sales_service_client {
         }
         pub async fn reject_sales_order_item(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::RejectSalesOrderItemRequest>,
+            request: impl tonic::IntoRequest<super::RejectSalesOrderItemRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::RejectSalesOrderItemResponse>,
+            tonic::Response<super::RejectSalesOrderItemResponse>,
             tonic::Status,
         > {
             self.inner
@@ -361,9 +361,9 @@ pub mod sales_service_client {
         }
         pub async fn submit_sales_order(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::SubmitSalesOrderRequest>,
+            request: impl tonic::IntoRequest<super::SubmitSalesOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::SubmitSalesOrderResponse>,
+            tonic::Response<super::SubmitSalesOrderResponse>,
             tonic::Status,
         > {
             self.inner
@@ -387,9 +387,9 @@ pub mod sales_service_client {
         }
         pub async fn approve_sales_order(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::ApproveSalesOrderRequest>,
+            request: impl tonic::IntoRequest<super::ApproveSalesOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::ApproveSalesOrderResponse>,
+            tonic::Response<super::ApproveSalesOrderResponse>,
             tonic::Status,
         > {
             self.inner
@@ -413,9 +413,9 @@ pub mod sales_service_client {
         }
         pub async fn reject_sales_order(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::RejectSalesOrderRequest>,
+            request: impl tonic::IntoRequest<super::RejectSalesOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::RejectSalesOrderResponse>,
+            tonic::Response<super::RejectSalesOrderResponse>,
             tonic::Status,
         > {
             self.inner
@@ -439,9 +439,9 @@ pub mod sales_service_client {
         }
         pub async fn check_credit(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::CheckCreditRequest>,
+            request: impl tonic::IntoRequest<super::CheckCreditRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::CheckCreditResponse>,
+            tonic::Response<super::CheckCreditResponse>,
             tonic::Status,
         > {
             self.inner
@@ -463,9 +463,9 @@ pub mod sales_service_client {
         }
         pub async fn release_credit_block(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::ReleaseCreditBlockRequest>,
+            request: impl tonic::IntoRequest<super::ReleaseCreditBlockRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::ReleaseCreditBlockResponse>,
+            tonic::Response<super::ReleaseCreditBlockResponse>,
             tonic::Status,
         > {
             self.inner
@@ -489,9 +489,9 @@ pub mod sales_service_client {
         }
         pub async fn recalculate_pricing(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::RecalculatePricingRequest>,
+            request: impl tonic::IntoRequest<super::RecalculatePricingRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::RecalculatePricingResponse>,
+            tonic::Response<super::RecalculatePricingResponse>,
             tonic::Status,
         > {
             self.inner
@@ -515,9 +515,9 @@ pub mod sales_service_client {
         }
         pub async fn simulate_pricing(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::SimulatePricingRequest>,
+            request: impl tonic::IntoRequest<super::SimulatePricingRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::SimulatePricingResponse>,
+            tonic::Response<super::SimulatePricingResponse>,
             tonic::Status,
         > {
             self.inner
@@ -541,9 +541,9 @@ pub mod sales_service_client {
         }
         pub async fn create_quotation(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::CreateQuotationRequest>,
+            request: impl tonic::IntoRequest<super::CreateQuotationRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::CreateQuotationResponse>,
+            tonic::Response<super::CreateQuotationResponse>,
             tonic::Status,
         > {
             self.inner
@@ -567,9 +567,9 @@ pub mod sales_service_client {
         }
         pub async fn get_quotation(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::GetQuotationRequest>,
+            request: impl tonic::IntoRequest<super::GetQuotationRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::GetQuotationResponse>,
+            tonic::Response<super::GetQuotationResponse>,
             tonic::Status,
         > {
             self.inner
@@ -591,9 +591,9 @@ pub mod sales_service_client {
         }
         pub async fn update_quotation(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::UpdateQuotationRequest>,
+            request: impl tonic::IntoRequest<super::UpdateQuotationRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::UpdateQuotationResponse>,
+            tonic::Response<super::UpdateQuotationResponse>,
             tonic::Status,
         > {
             self.inner
@@ -617,9 +617,9 @@ pub mod sales_service_client {
         }
         pub async fn list_quotations(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::ListQuotationsRequest>,
+            request: impl tonic::IntoRequest<super::ListQuotationsRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::ListQuotationsResponse>,
+            tonic::Response<super::ListQuotationsResponse>,
             tonic::Status,
         > {
             self.inner
@@ -643,9 +643,9 @@ pub mod sales_service_client {
         }
         pub async fn convert_quotation_to_order(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::ConvertQuotationToOrderRequest>,
+            request: impl tonic::IntoRequest<super::ConvertQuotationToOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::ConvertQuotationToOrderResponse>,
+            tonic::Response<super::ConvertQuotationToOrderResponse>,
             tonic::Status,
         > {
             self.inner
@@ -672,9 +672,9 @@ pub mod sales_service_client {
         }
         pub async fn check_availability(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_sales_v1::CheckAvailabilityRequest>,
+            request: impl tonic::IntoRequest<super::CheckAvailabilityRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::CheckAvailabilityResponse>,
+            tonic::Response<super::CheckAvailabilityResponse>,
             tonic::Status,
         > {
             self.inner
@@ -713,163 +713,163 @@ pub mod sales_service_server {
     pub trait SalesService: std::marker::Send + std::marker::Sync + 'static {
         async fn create_sales_order(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::CreateSalesOrderRequest>,
+            request: tonic::Request<super::CreateSalesOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::CreateSalesOrderResponse>,
+            tonic::Response<super::CreateSalesOrderResponse>,
             tonic::Status,
         >;
         async fn get_sales_order(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::GetSalesOrderRequest>,
+            request: tonic::Request<super::GetSalesOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::GetSalesOrderResponse>,
+            tonic::Response<super::GetSalesOrderResponse>,
             tonic::Status,
         >;
         async fn update_sales_order(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::UpdateSalesOrderRequest>,
+            request: tonic::Request<super::UpdateSalesOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::UpdateSalesOrderResponse>,
+            tonic::Response<super::UpdateSalesOrderResponse>,
             tonic::Status,
         >;
         async fn list_sales_orders(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::ListSalesOrdersRequest>,
+            request: tonic::Request<super::ListSalesOrdersRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::ListSalesOrdersResponse>,
+            tonic::Response<super::ListSalesOrdersResponse>,
             tonic::Status,
         >;
         async fn search_sales_orders(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::SearchSalesOrdersRequest>,
+            request: tonic::Request<super::SearchSalesOrdersRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::SearchSalesOrdersResponse>,
+            tonic::Response<super::SearchSalesOrdersResponse>,
             tonic::Status,
         >;
         async fn cancel_sales_order(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::CancelSalesOrderRequest>,
+            request: tonic::Request<super::CancelSalesOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::CancelSalesOrderResponse>,
+            tonic::Response<super::CancelSalesOrderResponse>,
             tonic::Status,
         >;
         async fn add_sales_order_item(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::AddSalesOrderItemRequest>,
+            request: tonic::Request<super::AddSalesOrderItemRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::AddSalesOrderItemResponse>,
+            tonic::Response<super::AddSalesOrderItemResponse>,
             tonic::Status,
         >;
         async fn update_sales_order_item(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::UpdateSalesOrderItemRequest>,
+            request: tonic::Request<super::UpdateSalesOrderItemRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::UpdateSalesOrderItemResponse>,
+            tonic::Response<super::UpdateSalesOrderItemResponse>,
             tonic::Status,
         >;
         async fn remove_sales_order_item(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::RemoveSalesOrderItemRequest>,
+            request: tonic::Request<super::RemoveSalesOrderItemRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::RemoveSalesOrderItemResponse>,
+            tonic::Response<super::RemoveSalesOrderItemResponse>,
             tonic::Status,
         >;
         async fn reject_sales_order_item(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::RejectSalesOrderItemRequest>,
+            request: tonic::Request<super::RejectSalesOrderItemRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::RejectSalesOrderItemResponse>,
+            tonic::Response<super::RejectSalesOrderItemResponse>,
             tonic::Status,
         >;
         async fn submit_sales_order(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::SubmitSalesOrderRequest>,
+            request: tonic::Request<super::SubmitSalesOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::SubmitSalesOrderResponse>,
+            tonic::Response<super::SubmitSalesOrderResponse>,
             tonic::Status,
         >;
         async fn approve_sales_order(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::ApproveSalesOrderRequest>,
+            request: tonic::Request<super::ApproveSalesOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::ApproveSalesOrderResponse>,
+            tonic::Response<super::ApproveSalesOrderResponse>,
             tonic::Status,
         >;
         async fn reject_sales_order(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::RejectSalesOrderRequest>,
+            request: tonic::Request<super::RejectSalesOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::RejectSalesOrderResponse>,
+            tonic::Response<super::RejectSalesOrderResponse>,
             tonic::Status,
         >;
         async fn check_credit(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::CheckCreditRequest>,
+            request: tonic::Request<super::CheckCreditRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::CheckCreditResponse>,
+            tonic::Response<super::CheckCreditResponse>,
             tonic::Status,
         >;
         async fn release_credit_block(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::ReleaseCreditBlockRequest>,
+            request: tonic::Request<super::ReleaseCreditBlockRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::ReleaseCreditBlockResponse>,
+            tonic::Response<super::ReleaseCreditBlockResponse>,
             tonic::Status,
         >;
         async fn recalculate_pricing(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::RecalculatePricingRequest>,
+            request: tonic::Request<super::RecalculatePricingRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::RecalculatePricingResponse>,
+            tonic::Response<super::RecalculatePricingResponse>,
             tonic::Status,
         >;
         async fn simulate_pricing(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::SimulatePricingRequest>,
+            request: tonic::Request<super::SimulatePricingRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::SimulatePricingResponse>,
+            tonic::Response<super::SimulatePricingResponse>,
             tonic::Status,
         >;
         async fn create_quotation(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::CreateQuotationRequest>,
+            request: tonic::Request<super::CreateQuotationRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::CreateQuotationResponse>,
+            tonic::Response<super::CreateQuotationResponse>,
             tonic::Status,
         >;
         async fn get_quotation(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::GetQuotationRequest>,
+            request: tonic::Request<super::GetQuotationRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::GetQuotationResponse>,
+            tonic::Response<super::GetQuotationResponse>,
             tonic::Status,
         >;
         async fn update_quotation(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::UpdateQuotationRequest>,
+            request: tonic::Request<super::UpdateQuotationRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::UpdateQuotationResponse>,
+            tonic::Response<super::UpdateQuotationResponse>,
             tonic::Status,
         >;
         async fn list_quotations(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::ListQuotationsRequest>,
+            request: tonic::Request<super::ListQuotationsRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::ListQuotationsResponse>,
+            tonic::Response<super::ListQuotationsResponse>,
             tonic::Status,
         >;
         async fn convert_quotation_to_order(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::ConvertQuotationToOrderRequest>,
+            request: tonic::Request<super::ConvertQuotationToOrderRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::ConvertQuotationToOrderResponse>,
+            tonic::Response<super::ConvertQuotationToOrderResponse>,
             tonic::Status,
         >;
         async fn check_availability(
             &self,
-            request: tonic::Request<crate::generated::killer_sales_v1::CheckAvailabilityRequest>,
+            request: tonic::Request<super::CheckAvailabilityRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_sales_v1::CheckAvailabilityResponse>,
+            tonic::Response<super::CheckAvailabilityResponse>,
             tonic::Status,
         >;
     }
@@ -954,16 +954,16 @@ pub mod sales_service_server {
                     struct CreateSalesOrderSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::CreateSalesOrderRequest>
+                    > tonic::server::UnaryService<super::CreateSalesOrderRequest>
                     for CreateSalesOrderSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::CreateSalesOrderResponse;
+                        type Response = super::CreateSalesOrderResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::CreateSalesOrderRequest>,
+                            request: tonic::Request<super::CreateSalesOrderRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1000,16 +1000,16 @@ pub mod sales_service_server {
                     struct GetSalesOrderSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::GetSalesOrderRequest>
+                    > tonic::server::UnaryService<super::GetSalesOrderRequest>
                     for GetSalesOrderSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::GetSalesOrderResponse;
+                        type Response = super::GetSalesOrderResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::GetSalesOrderRequest>,
+                            request: tonic::Request<super::GetSalesOrderRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1045,16 +1045,16 @@ pub mod sales_service_server {
                     struct UpdateSalesOrderSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::UpdateSalesOrderRequest>
+                    > tonic::server::UnaryService<super::UpdateSalesOrderRequest>
                     for UpdateSalesOrderSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::UpdateSalesOrderResponse;
+                        type Response = super::UpdateSalesOrderResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::UpdateSalesOrderRequest>,
+                            request: tonic::Request<super::UpdateSalesOrderRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1091,16 +1091,16 @@ pub mod sales_service_server {
                     struct ListSalesOrdersSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::ListSalesOrdersRequest>
+                    > tonic::server::UnaryService<super::ListSalesOrdersRequest>
                     for ListSalesOrdersSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::ListSalesOrdersResponse;
+                        type Response = super::ListSalesOrdersResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::ListSalesOrdersRequest>,
+                            request: tonic::Request<super::ListSalesOrdersRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1137,16 +1137,16 @@ pub mod sales_service_server {
                     struct SearchSalesOrdersSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::SearchSalesOrdersRequest>
+                    > tonic::server::UnaryService<super::SearchSalesOrdersRequest>
                     for SearchSalesOrdersSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::SearchSalesOrdersResponse;
+                        type Response = super::SearchSalesOrdersResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::SearchSalesOrdersRequest>,
+                            request: tonic::Request<super::SearchSalesOrdersRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1183,16 +1183,16 @@ pub mod sales_service_server {
                     struct CancelSalesOrderSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::CancelSalesOrderRequest>
+                    > tonic::server::UnaryService<super::CancelSalesOrderRequest>
                     for CancelSalesOrderSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::CancelSalesOrderResponse;
+                        type Response = super::CancelSalesOrderResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::CancelSalesOrderRequest>,
+                            request: tonic::Request<super::CancelSalesOrderRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1229,16 +1229,16 @@ pub mod sales_service_server {
                     struct AddSalesOrderItemSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::AddSalesOrderItemRequest>
+                    > tonic::server::UnaryService<super::AddSalesOrderItemRequest>
                     for AddSalesOrderItemSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::AddSalesOrderItemResponse;
+                        type Response = super::AddSalesOrderItemResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::AddSalesOrderItemRequest>,
+                            request: tonic::Request<super::AddSalesOrderItemRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1275,16 +1275,16 @@ pub mod sales_service_server {
                     struct UpdateSalesOrderItemSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::UpdateSalesOrderItemRequest>
+                    > tonic::server::UnaryService<super::UpdateSalesOrderItemRequest>
                     for UpdateSalesOrderItemSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::UpdateSalesOrderItemResponse;
+                        type Response = super::UpdateSalesOrderItemResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::UpdateSalesOrderItemRequest>,
+                            request: tonic::Request<super::UpdateSalesOrderItemRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1324,16 +1324,16 @@ pub mod sales_service_server {
                     struct RemoveSalesOrderItemSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::RemoveSalesOrderItemRequest>
+                    > tonic::server::UnaryService<super::RemoveSalesOrderItemRequest>
                     for RemoveSalesOrderItemSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::RemoveSalesOrderItemResponse;
+                        type Response = super::RemoveSalesOrderItemResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::RemoveSalesOrderItemRequest>,
+                            request: tonic::Request<super::RemoveSalesOrderItemRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1373,16 +1373,16 @@ pub mod sales_service_server {
                     struct RejectSalesOrderItemSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::RejectSalesOrderItemRequest>
+                    > tonic::server::UnaryService<super::RejectSalesOrderItemRequest>
                     for RejectSalesOrderItemSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::RejectSalesOrderItemResponse;
+                        type Response = super::RejectSalesOrderItemResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::RejectSalesOrderItemRequest>,
+                            request: tonic::Request<super::RejectSalesOrderItemRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1422,16 +1422,16 @@ pub mod sales_service_server {
                     struct SubmitSalesOrderSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::SubmitSalesOrderRequest>
+                    > tonic::server::UnaryService<super::SubmitSalesOrderRequest>
                     for SubmitSalesOrderSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::SubmitSalesOrderResponse;
+                        type Response = super::SubmitSalesOrderResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::SubmitSalesOrderRequest>,
+                            request: tonic::Request<super::SubmitSalesOrderRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1468,16 +1468,16 @@ pub mod sales_service_server {
                     struct ApproveSalesOrderSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::ApproveSalesOrderRequest>
+                    > tonic::server::UnaryService<super::ApproveSalesOrderRequest>
                     for ApproveSalesOrderSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::ApproveSalesOrderResponse;
+                        type Response = super::ApproveSalesOrderResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::ApproveSalesOrderRequest>,
+                            request: tonic::Request<super::ApproveSalesOrderRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1514,16 +1514,16 @@ pub mod sales_service_server {
                     struct RejectSalesOrderSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::RejectSalesOrderRequest>
+                    > tonic::server::UnaryService<super::RejectSalesOrderRequest>
                     for RejectSalesOrderSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::RejectSalesOrderResponse;
+                        type Response = super::RejectSalesOrderResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::RejectSalesOrderRequest>,
+                            request: tonic::Request<super::RejectSalesOrderRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1560,16 +1560,16 @@ pub mod sales_service_server {
                     struct CheckCreditSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::CheckCreditRequest>
+                    > tonic::server::UnaryService<super::CheckCreditRequest>
                     for CheckCreditSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::CheckCreditResponse;
+                        type Response = super::CheckCreditResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::CheckCreditRequest>,
+                            request: tonic::Request<super::CheckCreditRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1605,16 +1605,16 @@ pub mod sales_service_server {
                     struct ReleaseCreditBlockSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::ReleaseCreditBlockRequest>
+                    > tonic::server::UnaryService<super::ReleaseCreditBlockRequest>
                     for ReleaseCreditBlockSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::ReleaseCreditBlockResponse;
+                        type Response = super::ReleaseCreditBlockResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::ReleaseCreditBlockRequest>,
+                            request: tonic::Request<super::ReleaseCreditBlockRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1651,16 +1651,16 @@ pub mod sales_service_server {
                     struct RecalculatePricingSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::RecalculatePricingRequest>
+                    > tonic::server::UnaryService<super::RecalculatePricingRequest>
                     for RecalculatePricingSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::RecalculatePricingResponse;
+                        type Response = super::RecalculatePricingResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::RecalculatePricingRequest>,
+                            request: tonic::Request<super::RecalculatePricingRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1697,16 +1697,16 @@ pub mod sales_service_server {
                     struct SimulatePricingSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::SimulatePricingRequest>
+                    > tonic::server::UnaryService<super::SimulatePricingRequest>
                     for SimulatePricingSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::SimulatePricingResponse;
+                        type Response = super::SimulatePricingResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::SimulatePricingRequest>,
+                            request: tonic::Request<super::SimulatePricingRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1742,16 +1742,16 @@ pub mod sales_service_server {
                     struct CreateQuotationSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::CreateQuotationRequest>
+                    > tonic::server::UnaryService<super::CreateQuotationRequest>
                     for CreateQuotationSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::CreateQuotationResponse;
+                        type Response = super::CreateQuotationResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::CreateQuotationRequest>,
+                            request: tonic::Request<super::CreateQuotationRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1787,16 +1787,16 @@ pub mod sales_service_server {
                     struct GetQuotationSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::GetQuotationRequest>
+                    > tonic::server::UnaryService<super::GetQuotationRequest>
                     for GetQuotationSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::GetQuotationResponse;
+                        type Response = super::GetQuotationResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::GetQuotationRequest>,
+                            request: tonic::Request<super::GetQuotationRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1832,16 +1832,16 @@ pub mod sales_service_server {
                     struct UpdateQuotationSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::UpdateQuotationRequest>
+                    > tonic::server::UnaryService<super::UpdateQuotationRequest>
                     for UpdateQuotationSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::UpdateQuotationResponse;
+                        type Response = super::UpdateQuotationResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::UpdateQuotationRequest>,
+                            request: tonic::Request<super::UpdateQuotationRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1877,16 +1877,16 @@ pub mod sales_service_server {
                     struct ListQuotationsSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::ListQuotationsRequest>
+                    > tonic::server::UnaryService<super::ListQuotationsRequest>
                     for ListQuotationsSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::ListQuotationsResponse;
+                        type Response = super::ListQuotationsResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::ListQuotationsRequest>,
+                            request: tonic::Request<super::ListQuotationsRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1922,9 +1922,9 @@ pub mod sales_service_server {
                     struct ConvertQuotationToOrderSvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::ConvertQuotationToOrderRequest>
+                    > tonic::server::UnaryService<super::ConvertQuotationToOrderRequest>
                     for ConvertQuotationToOrderSvc<T> {
-                        type Response = crate::generated::killer_sales_v1::ConvertQuotationToOrderResponse;
+                        type Response = super::ConvertQuotationToOrderResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
@@ -1932,7 +1932,7 @@ pub mod sales_service_server {
                         fn call(
                             &mut self,
                             request: tonic::Request<
-                                crate::generated::killer_sales_v1::ConvertQuotationToOrderRequest,
+                                super::ConvertQuotationToOrderRequest,
                             >,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
@@ -1973,16 +1973,16 @@ pub mod sales_service_server {
                     struct CheckAvailabilitySvc<T: SalesService>(pub Arc<T>);
                     impl<
                         T: SalesService,
-                    > tonic::server::UnaryService<crate::generated::killer_sales_v1::CheckAvailabilityRequest>
+                    > tonic::server::UnaryService<super::CheckAvailabilityRequest>
                     for CheckAvailabilitySvc<T> {
-                        type Response = crate::generated::killer_sales_v1::CheckAvailabilityResponse;
+                        type Response = super::CheckAvailabilityResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_sales_v1::CheckAvailabilityRequest>,
+                            request: tonic::Request<super::CheckAvailabilityRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {

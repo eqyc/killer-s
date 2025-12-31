@@ -126,7 +126,7 @@ pub struct SalesOrder {
     pub attachments: ::prost::alloc::vec::Vec<Attachment>,
     /// 审计
     #[prost(message, optional, tag="33")]
-    pub audit: ::core::option::Option<crate::generated::killer_common_v1::AuditInfo>,
+    pub audit: ::core::option::Option<super::super::common::v1::AuditInfo>,
     /// 乐观锁版本号
     #[prost(int64, tag="34")]
     pub version: i64,
@@ -169,16 +169,16 @@ pub struct SalesOrderItem {
     ///
     /// 订购数量
     #[prost(message, optional, tag="9")]
-    pub ordered_quantity: ::core::option::Option<crate::generated::killer_common_v1::Quantity>,
+    pub ordered_quantity: ::core::option::Option<super::super::common::v1::Quantity>,
     /// 确认数量
     #[prost(message, optional, tag="10")]
-    pub confirmed_quantity: ::core::option::Option<crate::generated::killer_common_v1::Quantity>,
+    pub confirmed_quantity: ::core::option::Option<super::super::common::v1::Quantity>,
     /// 已交货数量
     #[prost(message, optional, tag="11")]
-    pub delivered_quantity: ::core::option::Option<crate::generated::killer_common_v1::Quantity>,
+    pub delivered_quantity: ::core::option::Option<super::super::common::v1::Quantity>,
     /// 已开票数量
     #[prost(message, optional, tag="12")]
-    pub invoiced_quantity: ::core::option::Option<crate::generated::killer_common_v1::Quantity>,
+    pub invoiced_quantity: ::core::option::Option<super::super::common::v1::Quantity>,
     /// 定价
     ///
     /// 行项目定价
@@ -237,7 +237,7 @@ pub struct ScheduleLine {
     pub schedule_line_number: i32,
     /// 数量
     #[prost(message, optional, tag="2")]
-    pub quantity: ::core::option::Option<crate::generated::killer_common_v1::Quantity>,
+    pub quantity: ::core::option::Option<super::super::common::v1::Quantity>,
     /// 交货日期
     #[prost(message, optional, tag="3")]
     pub delivery_date: ::core::option::Option<::prost_types::Timestamp>,
@@ -270,10 +270,10 @@ pub struct SalesOrderPartner {
     pub name: ::prost::alloc::string::String,
     /// 地址 (可覆盖)
     #[prost(message, optional, tag="5")]
-    pub address: ::core::option::Option<crate::generated::killer_common_v1::Address>,
+    pub address: ::core::option::Option<super::super::common::v1::Address>,
     /// 联系方式
     #[prost(message, repeated, tag="6")]
-    pub contacts: ::prost::alloc::vec::Vec<crate::generated::killer_common_v1::ContactInfo>,
+    pub contacts: ::prost::alloc::vec::Vec<super::super::common::v1::ContactInfo>,
 }
 // ============================================================================
 // Pricing
@@ -285,22 +285,22 @@ pub struct SalesOrderPartner {
 pub struct SalesOrderPricing {
     /// 净值
     #[prost(message, optional, tag="1")]
-    pub net_value: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub net_value: ::core::option::Option<super::super::common::v1::Money>,
     /// 毛值
     #[prost(message, optional, tag="2")]
-    pub gross_value: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub gross_value: ::core::option::Option<super::super::common::v1::Money>,
     /// 税额
     #[prost(message, optional, tag="3")]
-    pub tax_amount: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub tax_amount: ::core::option::Option<super::super::common::v1::Money>,
     /// 运费
     #[prost(message, optional, tag="4")]
-    pub freight_amount: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub freight_amount: ::core::option::Option<super::super::common::v1::Money>,
     /// 折扣总额
     #[prost(message, optional, tag="5")]
-    pub discount_amount: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub discount_amount: ::core::option::Option<super::super::common::v1::Money>,
     /// 附加费
     #[prost(message, optional, tag="6")]
-    pub surcharge_amount: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub surcharge_amount: ::core::option::Option<super::super::common::v1::Money>,
     /// 定价条件
     #[prost(message, repeated, tag="7")]
     pub conditions: ::prost::alloc::vec::Vec<PricingCondition>,
@@ -311,16 +311,16 @@ pub struct SalesOrderPricing {
 pub struct SalesOrderItemPricing {
     /// 净值
     #[prost(message, optional, tag="1")]
-    pub net_value: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub net_value: ::core::option::Option<super::super::common::v1::Money>,
     /// 净价
     #[prost(message, optional, tag="2")]
-    pub net_price: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub net_price: ::core::option::Option<super::super::common::v1::Money>,
     /// 毛价
     #[prost(message, optional, tag="3")]
-    pub gross_price: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub gross_price: ::core::option::Option<super::super::common::v1::Money>,
     /// 税额
     #[prost(message, optional, tag="4")]
-    pub tax_amount: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub tax_amount: ::core::option::Option<super::super::common::v1::Money>,
     /// 定价条件
     #[prost(message, repeated, tag="5")]
     pub conditions: ::prost::alloc::vec::Vec<PricingCondition>,
@@ -343,7 +343,7 @@ pub struct PricingCondition {
     pub category: i32,
     /// 金额
     #[prost(message, optional, tag="5")]
-    pub amount: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub amount: ::core::option::Option<super::super::common::v1::Money>,
     /// 比率 (如百分比)
     #[prost(string, tag="6")]
     pub rate: ::prost::alloc::string::String,
@@ -392,13 +392,13 @@ pub struct CreditCheckResult {
     pub status: i32,
     /// 信用额度
     #[prost(message, optional, tag="2")]
-    pub credit_limit: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub credit_limit: ::core::option::Option<super::super::common::v1::Money>,
     /// 信用敞口
     #[prost(message, optional, tag="3")]
-    pub credit_exposure: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub credit_exposure: ::core::option::Option<super::super::common::v1::Money>,
     /// 可用信用
     #[prost(message, optional, tag="4")]
-    pub available_credit: ::core::option::Option<crate::generated::killer_common_v1::Money>,
+    pub available_credit: ::core::option::Option<super::super::common::v1::Money>,
     /// 检查时间
     #[prost(message, optional, tag="5")]
     pub checked_at: ::core::option::Option<::prost_types::Timestamp>,
@@ -507,7 +507,7 @@ pub struct Quotation {
     pub customer_reference: ::prost::alloc::string::String,
     /// 审计
     #[prost(message, optional, tag="17")]
-    pub audit: ::core::option::Option<crate::generated::killer_common_v1::AuditInfo>,
+    pub audit: ::core::option::Option<super::super::common::v1::AuditInfo>,
     #[prost(int64, tag="18")]
     pub version: i64,
 }
@@ -525,7 +525,7 @@ pub struct QuotationItem {
     #[prost(string, tag="5")]
     pub material_description: ::prost::alloc::string::String,
     #[prost(message, optional, tag="6")]
-    pub quantity: ::core::option::Option<crate::generated::killer_common_v1::Quantity>,
+    pub quantity: ::core::option::Option<super::super::common::v1::Quantity>,
     #[prost(message, optional, tag="7")]
     pub pricing: ::core::option::Option<SalesOrderItemPricing>,
     #[prost(message, optional, tag="8")]
@@ -594,7 +594,7 @@ pub struct CreateSalesOrderItemRequest {
     #[prost(string, tag="1")]
     pub material_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag="2")]
-    pub quantity: ::core::option::Option<crate::generated::killer_common_v1::Quantity>,
+    pub quantity: ::core::option::Option<super::super::common::v1::Quantity>,
     #[prost(string, tag="3")]
     pub plant: ::prost::alloc::string::String,
     #[prost(message, optional, tag="4")]
@@ -670,7 +670,7 @@ pub struct ListSalesOrdersRequest {
     #[prost(string, tag="1")]
     pub tenant_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag="2")]
-    pub pagination: ::core::option::Option<crate::generated::killer_common_v1::PageRequest>,
+    pub pagination: ::core::option::Option<super::super::common::v1::PageRequest>,
     #[prost(message, optional, tag="3")]
     pub filter: ::core::option::Option<SalesOrderFilter>,
     #[prost(string, repeated, tag="4")]
@@ -706,7 +706,7 @@ pub struct ListSalesOrdersResponse {
     #[prost(message, repeated, tag="1")]
     pub sales_orders: ::prost::alloc::vec::Vec<SalesOrder>,
     #[prost(message, optional, tag="2")]
-    pub pagination: ::core::option::Option<crate::generated::killer_common_v1::PageResponse>,
+    pub pagination: ::core::option::Option<super::super::common::v1::PageResponse>,
 }
 /// 搜索销售订单
 #[allow(clippy::derive_partial_eq_without_eq)]
@@ -717,7 +717,7 @@ pub struct SearchSalesOrdersRequest {
     #[prost(string, tag="2")]
     pub query: ::prost::alloc::string::String,
     #[prost(message, optional, tag="3")]
-    pub pagination: ::core::option::Option<crate::generated::killer_common_v1::PageRequest>,
+    pub pagination: ::core::option::Option<super::super::common::v1::PageRequest>,
     #[prost(message, optional, tag="4")]
     pub filter: ::core::option::Option<SalesOrderFilter>,
 }
@@ -727,7 +727,7 @@ pub struct SearchSalesOrdersResponse {
     #[prost(message, repeated, tag="1")]
     pub results: ::prost::alloc::vec::Vec<SalesOrderSearchResult>,
     #[prost(message, optional, tag="2")]
-    pub pagination: ::core::option::Option<crate::generated::killer_common_v1::PageResponse>,
+    pub pagination: ::core::option::Option<super::super::common::v1::PageResponse>,
 }
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -987,7 +987,7 @@ pub struct PricingSimulationItem {
     #[prost(string, tag="1")]
     pub material_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag="2")]
-    pub quantity: ::core::option::Option<crate::generated::killer_common_v1::Quantity>,
+    pub quantity: ::core::option::Option<super::super::common::v1::Quantity>,
 }
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -1038,7 +1038,7 @@ pub struct CreateQuotationItemRequest {
     #[prost(string, tag="1")]
     pub material_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag="2")]
-    pub quantity: ::core::option::Option<crate::generated::killer_common_v1::Quantity>,
+    pub quantity: ::core::option::Option<super::super::common::v1::Quantity>,
     #[prost(message, optional, tag="3")]
     pub delivery_date: ::core::option::Option<::prost_types::Timestamp>,
 }
@@ -1099,7 +1099,7 @@ pub struct ListQuotationsRequest {
     #[prost(string, tag="1")]
     pub tenant_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag="2")]
-    pub pagination: ::core::option::Option<crate::generated::killer_common_v1::PageRequest>,
+    pub pagination: ::core::option::Option<super::super::common::v1::PageRequest>,
     #[prost(message, optional, tag="3")]
     pub filter: ::core::option::Option<QuotationFilter>,
 }
@@ -1123,7 +1123,7 @@ pub struct ListQuotationsResponse {
     #[prost(message, repeated, tag="1")]
     pub quotations: ::prost::alloc::vec::Vec<Quotation>,
     #[prost(message, optional, tag="2")]
-    pub pagination: ::core::option::Option<crate::generated::killer_common_v1::PageResponse>,
+    pub pagination: ::core::option::Option<super::super::common::v1::PageResponse>,
 }
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -1163,7 +1163,7 @@ pub struct CheckAvailabilityRequest {
     #[prost(string, tag="3")]
     pub plant: ::prost::alloc::string::String,
     #[prost(message, optional, tag="4")]
-    pub quantity: ::core::option::Option<crate::generated::killer_common_v1::Quantity>,
+    pub quantity: ::core::option::Option<super::super::common::v1::Quantity>,
     #[prost(message, optional, tag="5")]
     pub requested_date: ::core::option::Option<::prost_types::Timestamp>,
     /// 是否检查所有替代工厂
@@ -1176,7 +1176,7 @@ pub struct CheckAvailabilityResponse {
     #[prost(bool, tag="1")]
     pub is_available: bool,
     #[prost(message, optional, tag="2")]
-    pub confirmed_quantity: ::core::option::Option<crate::generated::killer_common_v1::Quantity>,
+    pub confirmed_quantity: ::core::option::Option<super::super::common::v1::Quantity>,
     #[prost(message, optional, tag="3")]
     pub confirmed_date: ::core::option::Option<::prost_types::Timestamp>,
     #[prost(message, repeated, tag="4")]
@@ -1190,9 +1190,9 @@ pub struct AvailabilityResult {
     #[prost(message, optional, tag="1")]
     pub date: ::core::option::Option<::prost_types::Timestamp>,
     #[prost(message, optional, tag="2")]
-    pub available_quantity: ::core::option::Option<crate::generated::killer_common_v1::Quantity>,
+    pub available_quantity: ::core::option::Option<super::super::common::v1::Quantity>,
     #[prost(message, optional, tag="3")]
-    pub cumulative_quantity: ::core::option::Option<crate::generated::killer_common_v1::Quantity>,
+    pub cumulative_quantity: ::core::option::Option<super::super::common::v1::Quantity>,
 }
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -1202,7 +1202,7 @@ pub struct AlternativePlantAvailability {
     #[prost(string, tag="2")]
     pub plant_name: ::prost::alloc::string::String,
     #[prost(message, optional, tag="3")]
-    pub available_quantity: ::core::option::Option<crate::generated::killer_common_v1::Quantity>,
+    pub available_quantity: ::core::option::Option<super::super::common::v1::Quantity>,
     #[prost(message, optional, tag="4")]
     pub available_date: ::core::option::Option<::prost_types::Timestamp>,
 }

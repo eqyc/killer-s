@@ -42,4 +42,9 @@ rules-engine = { workspace = true }
 integration = { workspace = true }
 batch-framework = { workspace = true }
 testing-utils = { workspace = true }
+async-trait = { workspace = true }
+rust_decimal = { workspace = true }
+
+[dev-dependencies]
+rust_decimal_macros = "1.36"
 

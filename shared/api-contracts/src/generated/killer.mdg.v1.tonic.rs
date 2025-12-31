@@ -92,9 +92,9 @@ pub mod master_data_service_client {
         }
         pub async fn create_business_partner(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_mdg_v1::CreateBusinessPartnerRequest>,
+            request: impl tonic::IntoRequest<super::CreateBusinessPartnerRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::CreateBusinessPartnerResponse>,
+            tonic::Response<super::CreateBusinessPartnerResponse>,
             tonic::Status,
         > {
             self.inner
@@ -121,9 +121,9 @@ pub mod master_data_service_client {
         }
         pub async fn get_business_partner(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_mdg_v1::GetBusinessPartnerRequest>,
+            request: impl tonic::IntoRequest<super::GetBusinessPartnerRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::GetBusinessPartnerResponse>,
+            tonic::Response<super::GetBusinessPartnerResponse>,
             tonic::Status,
         > {
             self.inner
@@ -150,9 +150,9 @@ pub mod master_data_service_client {
         }
         pub async fn update_business_partner(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_mdg_v1::UpdateBusinessPartnerRequest>,
+            request: impl tonic::IntoRequest<super::UpdateBusinessPartnerRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::UpdateBusinessPartnerResponse>,
+            tonic::Response<super::UpdateBusinessPartnerResponse>,
             tonic::Status,
         > {
             self.inner
@@ -179,9 +179,9 @@ pub mod master_data_service_client {
         }
         pub async fn list_business_partners(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_mdg_v1::ListBusinessPartnersRequest>,
+            request: impl tonic::IntoRequest<super::ListBusinessPartnersRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::ListBusinessPartnersResponse>,
+            tonic::Response<super::ListBusinessPartnersResponse>,
             tonic::Status,
         > {
             self.inner
@@ -208,9 +208,9 @@ pub mod master_data_service_client {
         }
         pub async fn search_business_partners(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_mdg_v1::SearchBusinessPartnersRequest>,
+            request: impl tonic::IntoRequest<super::SearchBusinessPartnersRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::SearchBusinessPartnersResponse>,
+            tonic::Response<super::SearchBusinessPartnersResponse>,
             tonic::Status,
         > {
             self.inner
@@ -237,9 +237,9 @@ pub mod master_data_service_client {
         }
         pub async fn change_business_partner_status(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_mdg_v1::ChangeBusinessPartnerStatusRequest>,
+            request: impl tonic::IntoRequest<super::ChangeBusinessPartnerStatusRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::ChangeBusinessPartnerStatusResponse>,
+            tonic::Response<super::ChangeBusinessPartnerStatusResponse>,
             tonic::Status,
         > {
             self.inner
@@ -266,9 +266,9 @@ pub mod master_data_service_client {
         }
         pub async fn add_business_partner_role(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_mdg_v1::AddBusinessPartnerRoleRequest>,
+            request: impl tonic::IntoRequest<super::AddBusinessPartnerRoleRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::AddBusinessPartnerRoleResponse>,
+            tonic::Response<super::AddBusinessPartnerRoleResponse>,
             tonic::Status,
         > {
             self.inner
@@ -295,9 +295,9 @@ pub mod master_data_service_client {
         }
         pub async fn remove_business_partner_role(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_mdg_v1::RemoveBusinessPartnerRoleRequest>,
+            request: impl tonic::IntoRequest<super::RemoveBusinessPartnerRoleRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::RemoveBusinessPartnerRoleResponse>,
+            tonic::Response<super::RemoveBusinessPartnerRoleResponse>,
             tonic::Status,
         > {
             self.inner
@@ -324,9 +324,9 @@ pub mod master_data_service_client {
         }
         pub async fn add_business_partner_address(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_mdg_v1::AddBusinessPartnerAddressRequest>,
+            request: impl tonic::IntoRequest<super::AddBusinessPartnerAddressRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::AddBusinessPartnerAddressResponse>,
+            tonic::Response<super::AddBusinessPartnerAddressResponse>,
             tonic::Status,
         > {
             self.inner
@@ -353,9 +353,9 @@ pub mod master_data_service_client {
         }
         pub async fn update_business_partner_address(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_mdg_v1::UpdateBusinessPartnerAddressRequest>,
+            request: impl tonic::IntoRequest<super::UpdateBusinessPartnerAddressRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::UpdateBusinessPartnerAddressResponse>,
+            tonic::Response<super::UpdateBusinessPartnerAddressResponse>,
             tonic::Status,
         > {
             self.inner
@@ -382,9 +382,9 @@ pub mod master_data_service_client {
         }
         pub async fn remove_business_partner_address(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_mdg_v1::RemoveBusinessPartnerAddressRequest>,
+            request: impl tonic::IntoRequest<super::RemoveBusinessPartnerAddressRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::RemoveBusinessPartnerAddressResponse>,
+            tonic::Response<super::RemoveBusinessPartnerAddressResponse>,
             tonic::Status,
         > {
             self.inner
@@ -411,9 +411,9 @@ pub mod master_data_service_client {
         }
         pub async fn add_business_partner_bank_account(
             &mut self,
-            request: impl tonic::IntoRequest<crate::generated::killer_mdg_v1::AddBusinessPartnerBankAccountRequest>,
+            request: impl tonic::IntoRequest<super::AddBusinessPartnerBankAccountRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::AddBusinessPartnerBankAccountResponse>,
+            tonic::Response<super::AddBusinessPartnerBankAccountResponse>,
             tonic::Status,
         > {
             self.inner
@@ -441,10 +441,10 @@ pub mod master_data_service_client {
         pub async fn remove_business_partner_bank_account(
             &mut self,
             request: impl tonic::IntoRequest<
-                crate::generated::killer_mdg_v1::RemoveBusinessPartnerBankAccountRequest,
+                super::RemoveBusinessPartnerBankAccountRequest,
             >,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::RemoveBusinessPartnerBankAccountResponse>,
+            tonic::Response<super::RemoveBusinessPartnerBankAccountResponse>,
             tonic::Status,
         > {
             self.inner
@@ -486,93 +486,93 @@ pub mod master_data_service_server {
     pub trait MasterDataService: std::marker::Send + std::marker::Sync + 'static {
         async fn create_business_partner(
             &self,
-            request: tonic::Request<crate::generated::killer_mdg_v1::CreateBusinessPartnerRequest>,
+            request: tonic::Request<super::CreateBusinessPartnerRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::CreateBusinessPartnerResponse>,
+            tonic::Response<super::CreateBusinessPartnerResponse>,
             tonic::Status,
         >;
         async fn get_business_partner(
             &self,
-            request: tonic::Request<crate::generated::killer_mdg_v1::GetBusinessPartnerRequest>,
+            request: tonic::Request<super::GetBusinessPartnerRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::GetBusinessPartnerResponse>,
+            tonic::Response<super::GetBusinessPartnerResponse>,
             tonic::Status,
         >;
         async fn update_business_partner(
             &self,
-            request: tonic::Request<crate::generated::killer_mdg_v1::UpdateBusinessPartnerRequest>,
+            request: tonic::Request<super::UpdateBusinessPartnerRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::UpdateBusinessPartnerResponse>,
+            tonic::Response<super::UpdateBusinessPartnerResponse>,
             tonic::Status,
         >;
         async fn list_business_partners(
             &self,
-            request: tonic::Request<crate::generated::killer_mdg_v1::ListBusinessPartnersRequest>,
+            request: tonic::Request<super::ListBusinessPartnersRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::ListBusinessPartnersResponse>,
+            tonic::Response<super::ListBusinessPartnersResponse>,
             tonic::Status,
         >;
         async fn search_business_partners(
             &self,
-            request: tonic::Request<crate::generated::killer_mdg_v1::SearchBusinessPartnersRequest>,
+            request: tonic::Request<super::SearchBusinessPartnersRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::SearchBusinessPartnersResponse>,
+            tonic::Response<super::SearchBusinessPartnersResponse>,
             tonic::Status,
         >;
         async fn change_business_partner_status(
             &self,
-            request: tonic::Request<crate::generated::killer_mdg_v1::ChangeBusinessPartnerStatusRequest>,
+            request: tonic::Request<super::ChangeBusinessPartnerStatusRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::ChangeBusinessPartnerStatusResponse>,
+            tonic::Response<super::ChangeBusinessPartnerStatusResponse>,
             tonic::Status,
         >;
         async fn add_business_partner_role(
             &self,
-            request: tonic::Request<crate::generated::killer_mdg_v1::AddBusinessPartnerRoleRequest>,
+            request: tonic::Request<super::AddBusinessPartnerRoleRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::AddBusinessPartnerRoleResponse>,
+            tonic::Response<super::AddBusinessPartnerRoleResponse>,
             tonic::Status,
         >;
         async fn remove_business_partner_role(
             &self,
-            request: tonic::Request<crate::generated::killer_mdg_v1::RemoveBusinessPartnerRoleRequest>,
+            request: tonic::Request<super::RemoveBusinessPartnerRoleRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::RemoveBusinessPartnerRoleResponse>,
+            tonic::Response<super::RemoveBusinessPartnerRoleResponse>,
             tonic::Status,
         >;
         async fn add_business_partner_address(
             &self,
-            request: tonic::Request<crate::generated::killer_mdg_v1::AddBusinessPartnerAddressRequest>,
+            request: tonic::Request<super::AddBusinessPartnerAddressRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::AddBusinessPartnerAddressResponse>,
+            tonic::Response<super::AddBusinessPartnerAddressResponse>,
             tonic::Status,
         >;
         async fn update_business_partner_address(
             &self,
-            request: tonic::Request<crate::generated::killer_mdg_v1::UpdateBusinessPartnerAddressRequest>,
+            request: tonic::Request<super::UpdateBusinessPartnerAddressRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::UpdateBusinessPartnerAddressResponse>,
+            tonic::Response<super::UpdateBusinessPartnerAddressResponse>,
             tonic::Status,
         >;
         async fn remove_business_partner_address(
             &self,
-            request: tonic::Request<crate::generated::killer_mdg_v1::RemoveBusinessPartnerAddressRequest>,
+            request: tonic::Request<super::RemoveBusinessPartnerAddressRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::RemoveBusinessPartnerAddressResponse>,
+            tonic::Response<super::RemoveBusinessPartnerAddressResponse>,
             tonic::Status,
         >;
         async fn add_business_partner_bank_account(
             &self,
-            request: tonic::Request<crate::generated::killer_mdg_v1::AddBusinessPartnerBankAccountRequest>,
+            request: tonic::Request<super::AddBusinessPartnerBankAccountRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::AddBusinessPartnerBankAccountResponse>,
+            tonic::Response<super::AddBusinessPartnerBankAccountResponse>,
             tonic::Status,
         >;
         async fn remove_business_partner_bank_account(
             &self,
-            request: tonic::Request<crate::generated::killer_mdg_v1::RemoveBusinessPartnerBankAccountRequest>,
+            request: tonic::Request<super::RemoveBusinessPartnerBankAccountRequest>,
         ) -> std::result::Result<
-            tonic::Response<crate::generated::killer_mdg_v1::RemoveBusinessPartnerBankAccountResponse>,
+            tonic::Response<super::RemoveBusinessPartnerBankAccountResponse>,
             tonic::Status,
         >;
     }
@@ -657,16 +657,16 @@ pub mod master_data_service_server {
                     struct CreateBusinessPartnerSvc<T: MasterDataService>(pub Arc<T>);
                     impl<
                         T: MasterDataService,
-                    > tonic::server::UnaryService<crate::generated::killer_mdg_v1::CreateBusinessPartnerRequest>
+                    > tonic::server::UnaryService<super::CreateBusinessPartnerRequest>
                     for CreateBusinessPartnerSvc<T> {
-                        type Response = crate::generated::killer_mdg_v1::CreateBusinessPartnerResponse;
+                        type Response = super::CreateBusinessPartnerResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_mdg_v1::CreateBusinessPartnerRequest>,
+                            request: tonic::Request<super::CreateBusinessPartnerRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -706,16 +706,16 @@ pub mod master_data_service_server {
                     struct GetBusinessPartnerSvc<T: MasterDataService>(pub Arc<T>);
                     impl<
                         T: MasterDataService,
-                    > tonic::server::UnaryService<crate::generated::killer_mdg_v1::GetBusinessPartnerRequest>
+                    > tonic::server::UnaryService<super::GetBusinessPartnerRequest>
                     for GetBusinessPartnerSvc<T> {
-                        type Response = crate::generated::killer_mdg_v1::GetBusinessPartnerResponse;
+                        type Response = super::GetBusinessPartnerResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_mdg_v1::GetBusinessPartnerRequest>,
+                            request: tonic::Request<super::GetBusinessPartnerRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -755,16 +755,16 @@ pub mod master_data_service_server {
                     struct UpdateBusinessPartnerSvc<T: MasterDataService>(pub Arc<T>);
                     impl<
                         T: MasterDataService,
-                    > tonic::server::UnaryService<crate::generated::killer_mdg_v1::UpdateBusinessPartnerRequest>
+                    > tonic::server::UnaryService<super::UpdateBusinessPartnerRequest>
                     for UpdateBusinessPartnerSvc<T> {
-                        type Response = crate::generated::killer_mdg_v1::UpdateBusinessPartnerResponse;
+                        type Response = super::UpdateBusinessPartnerResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_mdg_v1::UpdateBusinessPartnerRequest>,
+                            request: tonic::Request<super::UpdateBusinessPartnerRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -804,16 +804,16 @@ pub mod master_data_service_server {
                     struct ListBusinessPartnersSvc<T: MasterDataService>(pub Arc<T>);
                     impl<
                         T: MasterDataService,
-                    > tonic::server::UnaryService<crate::generated::killer_mdg_v1::ListBusinessPartnersRequest>
+                    > tonic::server::UnaryService<super::ListBusinessPartnersRequest>
                     for ListBusinessPartnersSvc<T> {
-                        type Response = crate::generated::killer_mdg_v1::ListBusinessPartnersResponse;
+                        type Response = super::ListBusinessPartnersResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_mdg_v1::ListBusinessPartnersRequest>,
+                            request: tonic::Request<super::ListBusinessPartnersRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -853,16 +853,16 @@ pub mod master_data_service_server {
                     struct SearchBusinessPartnersSvc<T: MasterDataService>(pub Arc<T>);
                     impl<
                         T: MasterDataService,
-                    > tonic::server::UnaryService<crate::generated::killer_mdg_v1::SearchBusinessPartnersRequest>
+                    > tonic::server::UnaryService<super::SearchBusinessPartnersRequest>
                     for SearchBusinessPartnersSvc<T> {
-                        type Response = crate::generated::killer_mdg_v1::SearchBusinessPartnersResponse;
+                        type Response = super::SearchBusinessPartnersResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_mdg_v1::SearchBusinessPartnersRequest>,
+                            request: tonic::Request<super::SearchBusinessPartnersRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -905,9 +905,9 @@ pub mod master_data_service_server {
                     impl<
                         T: MasterDataService,
                     > tonic::server::UnaryService<
-                        crate::generated::killer_mdg_v1::ChangeBusinessPartnerStatusRequest,
+                        super::ChangeBusinessPartnerStatusRequest,
                     > for ChangeBusinessPartnerStatusSvc<T> {
-                        type Response = crate::generated::killer_mdg_v1::ChangeBusinessPartnerStatusResponse;
+                        type Response = super::ChangeBusinessPartnerStatusResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
@@ -915,7 +915,7 @@ pub mod master_data_service_server {
                         fn call(
                             &mut self,
                             request: tonic::Request<
-                                crate::generated::killer_mdg_v1::ChangeBusinessPartnerStatusRequest,
+                                super::ChangeBusinessPartnerStatusRequest,
                             >,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
@@ -956,16 +956,16 @@ pub mod master_data_service_server {
                     struct AddBusinessPartnerRoleSvc<T: MasterDataService>(pub Arc<T>);
                     impl<
                         T: MasterDataService,
-                    > tonic::server::UnaryService<crate::generated::killer_mdg_v1::AddBusinessPartnerRoleRequest>
+                    > tonic::server::UnaryService<super::AddBusinessPartnerRoleRequest>
                     for AddBusinessPartnerRoleSvc<T> {
-                        type Response = crate::generated::killer_mdg_v1::AddBusinessPartnerRoleResponse;
+                        type Response = super::AddBusinessPartnerRoleResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<crate::generated::killer_mdg_v1::AddBusinessPartnerRoleRequest>,
+                            request: tonic::Request<super::AddBusinessPartnerRoleRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
@@ -1008,9 +1008,9 @@ pub mod master_data_service_server {
                     impl<
                         T: MasterDataService,
                     > tonic::server::UnaryService<
-                        crate::generated::killer_mdg_v1::RemoveBusinessPartnerRoleRequest,
+                        super::RemoveBusinessPartnerRoleRequest,
                     > for RemoveBusinessPartnerRoleSvc<T> {
-                        type Response = crate::generated::killer_mdg_v1::RemoveBusinessPartnerRoleResponse;
+                        type Response = super::RemoveBusinessPartnerRoleResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
@@ -1018,7 +1018,7 @@ pub mod master_data_service_server {
                         fn call(
                             &mut self,
                             request: tonic::Request<
-                                crate::generated::killer_mdg_v1::RemoveBusinessPartnerRoleRequest,
+                                super::RemoveBusinessPartnerRoleRequest,
                             >,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
@@ -1062,9 +1062,9 @@ pub mod master_data_service_server {
                     impl<
                         T: MasterDataService,
                     > tonic::server::UnaryService<
-                        crate::generated::killer_mdg_v1::AddBusinessPartnerAddressRequest,
+                        super::AddBusinessPartnerAddressRequest,
                     > for AddBusinessPartnerAddressSvc<T> {
-                        type Response = crate::generated::killer_mdg_v1::AddBusinessPartnerAddressResponse;
+                        type Response = super::AddBusinessPartnerAddressResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
@@ -1072,7 +1072,7 @@ pub mod master_data_service_server {
                         fn call(
                             &mut self,
                             request: tonic::Request<
-                                crate::generated::killer_mdg_v1::AddBusinessPartnerAddressRequest,
+                                super::AddBusinessPartnerAddressRequest,
                             >,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
@@ -1116,9 +1116,9 @@ pub mod master_data_service_server {
                     impl<
                         T: MasterDataService,
                     > tonic::server::UnaryService<
-                        crate::generated::killer_mdg_v1::UpdateBusinessPartnerAddressRequest,
+                        super::UpdateBusinessPartnerAddressRequest,
                     > for UpdateBusinessPartnerAddressSvc<T> {
-                        type Response = crate::generated::killer_mdg_v1::UpdateBusinessPartnerAddressResponse;
+                        type Response = super::UpdateBusinessPartnerAddressResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
@@ -1126,7 +1126,7 @@ pub mod master_data_service_server {
                         fn call(
                             &mut self,
                             request: tonic::Request<
-                                crate::generated::killer_mdg_v1::UpdateBusinessPartnerAddressRequest,
+                                super::UpdateBusinessPartnerAddressRequest,
                             >,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
@@ -1170,9 +1170,9 @@ pub mod master_data_service_server {
                     impl<
                         T: MasterDataService,
                     > tonic::server::UnaryService<
-                        crate::generated::killer_mdg_v1::RemoveBusinessPartnerAddressRequest,
+                        super::RemoveBusinessPartnerAddressRequest,
                     > for RemoveBusinessPartnerAddressSvc<T> {
-                        type Response = crate::generated::killer_mdg_v1::RemoveBusinessPartnerAddressResponse;
+                        type Response = super::RemoveBusinessPartnerAddressResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
@@ -1180,7 +1180,7 @@ pub mod master_data_service_server {
                         fn call(
                             &mut self,
                             request: tonic::Request<
-                                crate::generated::killer_mdg_v1::RemoveBusinessPartnerAddressRequest,
+                                super::RemoveBusinessPartnerAddressRequest,
                             >,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
@@ -1224,9 +1224,9 @@ pub mod master_data_service_server {
                     impl<
                         T: MasterDataService,
                     > tonic::server::UnaryService<
-                        crate::generated::killer_mdg_v1::AddBusinessPartnerBankAccountRequest,
+                        super::AddBusinessPartnerBankAccountRequest,
                     > for AddBusinessPartnerBankAccountSvc<T> {
-                        type Response = crate::generated::killer_mdg_v1::AddBusinessPartnerBankAccountResponse;
+                        type Response = super::AddBusinessPartnerBankAccountResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
@@ -1234,7 +1234,7 @@ pub mod master_data_service_server {
                         fn call(
                             &mut self,
                             request: tonic::Request<
-                                crate::generated::killer_mdg_v1::AddBusinessPartnerBankAccountRequest,
+                                super::AddBusinessPartnerBankAccountRequest,
                             >,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
@@ -1278,9 +1278,9 @@ pub mod master_data_service_server {
                     impl<
                         T: MasterDataService,
                     > tonic::server::UnaryService<
-                        crate::generated::killer_mdg_v1::RemoveBusinessPartnerBankAccountRequest,
+                        super::RemoveBusinessPartnerBankAccountRequest,
                     > for RemoveBusinessPartnerBankAccountSvc<T> {
-                        type Response = crate::generated::killer_mdg_v1::RemoveBusinessPartnerBankAccountResponse;
+                        type Response = super::RemoveBusinessPartnerBankAccountResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
@@ -1288,7 +1288,7 @@ pub mod master_data_service_server {
                         fn call(
                             &mut self,
                             request: tonic::Request<
-                                crate::generated::killer_mdg_v1::RemoveBusinessPartnerBankAccountRequest,
+                                super::RemoveBusinessPartnerBankAccountRequest,
                             >,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);

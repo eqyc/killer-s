@@ -1,10 +1,2501 @@
 syntax = "proto3";
 package killer.financial.v1;
 
-message PlaceholderRequest {
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/field_mask.proto";
+
+// ============================================================================
+// Financial Service - 财务会计服务
+// ============================================================================
+service FinancialService {
+  // ==================== Chart of Accounts（科目表）====================
+  rpc CreateChartOfAccounts(CreateChartOfAccountsRequest) returns (CreateChartOfAccountsResponse);
+  rpc GetChartOfAccounts(GetChartOfAccountsRequest) returns (GetChartOfAccountsResponse);
+  rpc ListChartOfAccounts(ListChartOfAccountsRequest) returns (ListChartOfAccountsResponse);
+
+  // ==================== GL Accounts（总账科目）====================
+  rpc CreateGLAccount(CreateGLAccountRequest) returns (CreateGLAccountResponse);
+  rpc UpdateGLAccount(UpdateGLAccountRequest) returns (UpdateGLAccountResponse);
+  rpc GetGLAccount(GetGLAccountRequest) returns (GetGLAccountResponse);
+  rpc ListGLAccounts(ListGLAccountsRequest) returns (ListGLAccountsResponse);
+  rpc GetGLAccountHierarchy(GetGLAccountHierarchyRequest) returns (GetGLAccountHierarchyResponse);
+
+  // ==================== Company Code（公司代码）====================
+  rpc CreateCompanyCode(CreateCompanyCodeRequest) returns (CreateCompanyCodeResponse);
+  rpc UpdateCompanyCode(UpdateCompanyCodeRequest) returns (UpdateCompanyCodeResponse);
+  rpc GetCompanyCode(GetCompanyCodeRequest) returns (GetCompanyCodeResponse);
+  rpc ListCompanyCodes(ListCompanyCodesRequest) returns (ListCompanyCodesResponse);
+
+  // ==================== Fiscal Year Variant（会计年度变式）====================
+  rpc CreateFiscalYearVariant(CreateFiscalYearVariantRequest) returns (CreateFiscalYearVariantResponse);
+  rpc GetFiscalYearVariant(GetFiscalYearVariantRequest) returns (GetFiscalYearVariantResponse);
+  rpc ListFiscalYearVariants(ListFiscalYearVariantsRequest) returns (ListFiscalYearVariantsResponse);
+
+  // ==================== Exchange Rates（汇率）====================
+  rpc CreateExchangeRate(CreateExchangeRateRequest) returns (CreateExchangeRateResponse);
+  rpc GetExchangeRate(GetExchangeRateRequest) returns (GetExchangeRateResponse);
+  rpc ListExchangeRates(ListExchangeRatesRequest) returns (ListExchangeRatesResponse);
+  rpc UpdateExchangeRatesAuto(UpdateExchangeRatesAutoRequest) returns (UpdateExchangeRatesAutoResponse);
+
+  // ==================== Accounting Documents（会计凭证）====================
+  rpc CreateDocument(CreateDocumentRequest) returns (CreateDocumentResponse);
+  rpc PostDocument(PostDocumentRequest) returns (PostDocumentResponse);
+  rpc ReverseDocument(ReverseDocumentRequest) returns (ReverseDocumentResponse);
+  rpc GetDocument(GetDocumentRequest) returns (GetDocumentResponse);
+  rpc ListDocuments(ListDocumentsRequest) returns (ListDocumentsResponse);
+  rpc ClearDocuments(ClearDocumentsRequest) returns (ClearDocumentsResponse);
+
+  // ==================== Balance & Line Items（余额和明细）====================
+  rpc GetGLAccountBalance(GetGLAccountBalanceRequest) returns (GetGLAccountBalanceResponse);
+  rpc GetGLAccountLineItems(GetGLAccountLineItemsRequest) returns (GetGLAccountLineItemsResponse);
+  rpc GetCustomerBalance(GetCustomerBalanceRequest) returns (GetCustomerBalanceResponse);
+  rpc GetVendorBalance(GetVendorBalanceRequest) returns (GetVendorBalanceResponse);
+
+  // ==================== Cost Centers（成本中心）====================
+  rpc CreateCostCenter(CreateCostCenterRequest) returns (CreateCostCenterResponse);
+  rpc UpdateCostCenter(UpdateCostCenterRequest) returns (UpdateCostCenterResponse);
+  rpc GetCostCenter(GetCostCenterRequest) returns (GetCostCenterResponse);
+  rpc ListCostCenters(ListCostCentersRequest) returns (ListCostCentersResponse);
+  rpc GetCostCenterHierarchy(GetCostCenterHierarchyRequest) returns (GetCostCenterHierarchyResponse);
+
+  // ==================== Profit Centers（利润中心）====================
+  rpc CreateProfitCenter(CreateProfitCenterRequest) returns (CreateProfitCenterResponse);
+  rpc UpdateProfitCenter(UpdateProfitCenterRequest) returns (UpdateProfitCenterResponse);
+  rpc GetProfitCenter(GetProfitCenterRequest) returns (GetProfitCenterResponse);
+  rpc ListProfitCenters(ListProfitCentersRequest) returns (ListProfitCentersResponse);
+  rpc GetProfitCenterHierarchy(GetProfitCenterHierarchyRequest) returns (GetProfitCenterHierarchyResponse);
+
+  // ==================== Document Types（凭证类型）====================
+  rpc CreateDocumentType(CreateDocumentTypeRequest) returns (CreateDocumentTypeResponse);
+  rpc UpdateDocumentType(UpdateDocumentTypeRequest) returns (UpdateDocumentTypeResponse);
+  rpc GetDocumentType(GetDocumentTypeRequest) returns (GetDocumentTypeResponse);
+  rpc ListDocumentTypes(ListDocumentTypesRequest) returns (ListDocumentTypesResponse);
+
+  // ==================== Posting Period Variants（过账期间变式）====================
+  rpc CreatePostingPeriodVariant(CreatePostingPeriodVariantRequest) returns (CreatePostingPeriodVariantResponse);
+  rpc UpdatePostingPeriodVariant(UpdatePostingPeriodVariantRequest) returns (UpdatePostingPeriodVariantResponse);
+  rpc GetPostingPeriodVariant(GetPostingPeriodVariantRequest) returns (GetPostingPeriodVariantResponse);
+  rpc ListPostingPeriodVariants(ListPostingPeriodVariantsRequest) returns (ListPostingPeriodVariantsResponse);
+  rpc OpenPostingPeriods(OpenPostingPeriodsRequest) returns (OpenPostingPeriodsResponse);
+  rpc ClosePostingPeriods(ClosePostingPeriodsRequest) returns (ClosePostingPeriodsResponse);
+
+  // ==================== Tax Codes（税码）====================
+  rpc CreateTaxCode(CreateTaxCodeRequest) returns (CreateTaxCodeResponse);
+  rpc UpdateTaxCode(UpdateTaxCodeRequest) returns (UpdateTaxCodeResponse);
+  rpc GetTaxCode(GetTaxCodeRequest) returns (GetTaxCodeResponse);
+  rpc ListTaxCodes(ListTaxCodesRequest) returns (ListTaxCodesResponse);
+
+  // ==================== Parallel Ledgers（平行账簿）====================
+  rpc CreateLedger(CreateLedgerRequest) returns (CreateLedgerResponse);
+  rpc UpdateLedger(UpdateLedgerRequest) returns (UpdateLedgerResponse);
+  rpc GetLedger(GetLedgerRequest) returns (GetLedgerResponse);
+  rpc ListLedgers(ListLedgersRequest) returns (ListLedgersResponse);
+  rpc AssignLedgerToCompanyCode(AssignLedgerToCompanyCodeRequest) returns (AssignLedgerToCompanyCodeResponse);
+
+  // ==================== Asset Accounting（固定资产会计）====================
+  rpc CreateAsset(CreateAssetRequest) returns (CreateAssetResponse);
+  rpc UpdateAsset(UpdateAssetRequest) returns (UpdateAssetResponse);
+  rpc GetAsset(GetAssetRequest) returns (GetAssetResponse);
+  rpc ListAssets(ListAssetsRequest) returns (ListAssetsResponse);
+  rpc DepreciateAssets(DepreciateAssetsRequest) returns (DepreciateAssetsResponse);
+  rpc RetireAsset(RetireAssetRequest) returns (RetireAssetResponse);
+  rpc GetAssetBalance(GetAssetBalanceRequest) returns (GetAssetBalanceResponse);
+
+  // ==================== Accounts Payable/Receivable（应付/应收账款）====================
+  rpc CreateVendor(CreateVendorRequest) returns (CreateVendorResponse);
+  rpc CreateCustomer(CreateCustomerRequest) returns (CreateCustomerResponse);
+  rpc CreateInvoice(CreateInvoiceRequest) returns (CreateInvoiceResponse);
+  rpc ProcessPayment(ProcessPaymentRequest) returns (ProcessPaymentResponse);
+  rpc DunningProcess(DunningProcessRequest) returns (DunningProcessResponse);
+  rpc GetOverdueInvoices(GetOverdueInvoicesRequest) returns (GetOverdueInvoicesResponse);
+
+  // ==================== Automatic Account Determination（自动会计确定）====================
+  rpc CreateAccountDeterminationRule(CreateAccountDeterminationRuleRequest) returns (CreateAccountDeterminationRuleResponse);
+  rpc UpdateAccountDeterminationRule(UpdateAccountDeterminationRuleRequest) returns (UpdateAccountDeterminationRuleResponse);
+  rpc GetAccountDeterminationRule(GetAccountDeterminationRuleRequest) returns (GetAccountDeterminationRuleResponse);
+  rpc ListAccountDeterminationRules(ListAccountDeterminationRulesRequest) returns (ListAccountDeterminationRulesResponse);
+
+  // ==================== Internal Orders（内部订单）====================
+  rpc CreateInternalOrder(CreateInternalOrderRequest) returns (CreateInternalOrderResponse);
+  rpc UpdateInternalOrder(UpdateInternalOrderRequest) returns (UpdateInternalOrderResponse);
+  rpc GetInternalOrder(GetInternalOrderRequest) returns (GetInternalOrderResponse);
+  rpc ListInternalOrders(ListInternalOrdersRequest) returns (ListInternalOrdersResponse);
+  rpc SettleInternalOrder(SettleInternalOrderRequest) returns (SettleInternalOrderResponse);
+
+  // ==================== Bank Accounts（银行账户）====================
+  rpc CreateBankAccount(CreateBankAccountRequest) returns (CreateBankAccountResponse);
+  rpc UpdateBankAccount(UpdateBankAccountRequest) returns (UpdateBankAccountResponse);
+  rpc GetBankAccount(GetBankAccountRequest) returns (GetBankAccountResponse);
+  rpc ListBankAccounts(ListBankAccountsRequest) returns (ListBankAccountsResponse);
+  rpc ReconcileBankStatement(ReconcileBankStatementRequest) returns (ReconcileBankStatementResponse);
+
+  // ==================== Treasury Management（资金管理）====================
+  rpc CreateCashPosition(CreateCashPositionRequest) returns (CreateCashPositionResponse);
+  rpc GetCashPosition(GetCashPositionRequest) returns (GetCashPositionResponse);
+  rpc ForecastLiquidity(ForecastLiquidityRequest) returns (ForecastLiquidityResponse);
+  rpc CreateHedgingInstrument(CreateHedgingInstrumentRequest) returns (CreateHedgingInstrumentResponse);
+  rpc ValueHedgingInstrument(ValueHedgingInstrumentRequest) returns (ValueHedgingInstrumentResponse);
+
+  // ==================== Financial Closing（财务结账）====================
+  rpc RunPeriodEndClosing(RunPeriodEndClosingRequest) returns (RunPeriodEndClosingResponse);
+  rpc GenerateFinancialStatements(GenerateFinancialStatementsRequest) returns (GenerateFinancialStatementsResponse);
+  rpc CreateConsolidationEntry(CreateConsolidationEntryRequest) returns (CreateConsolidationEntryResponse);
+
+  // ==================== Group Reporting（集团报告）====================
+  rpc CreateConsolidationUnit(CreateConsolidationUnitRequest) returns (CreateConsolidationUnitResponse);
+  rpc RunConsolidation(RunConsolidationRequest) returns (RunConsolidationResponse);
+  rpc GetConsolidatedReport(GetConsolidatedReportRequest) returns (GetConsolidatedReportResponse);
+
+  // ==================== 新增: Budgeting（预算管理）====================
+  rpc CreateBudget(CreateBudgetRequest) returns (CreateBudgetResponse);
+  rpc UpdateBudget(UpdateBudgetRequest) returns (UpdateBudgetResponse);
+  rpc GetBudget(GetBudgetRequest) returns (GetBudgetResponse);
+  rpc ListBudgets(ListBudgetsRequest) returns (ListBudgetsResponse);
+  rpc CheckBudgetAvailability(CheckBudgetAvailabilityRequest) returns (CheckBudgetAvailabilityResponse);
+
+  // ==================== 新增: Material Master（物料主数据）====================
+  rpc CreateMaterial(CreateMaterialRequest) returns (CreateMaterialResponse);
+  rpc UpdateMaterial(UpdateMaterialRequest) returns (UpdateMaterialResponse);
+  rpc GetMaterial(GetMaterialRequest) returns (GetMaterialResponse);
+  rpc ListMaterials(ListMaterialsRequest) returns (ListMaterialsResponse);
+
+  // ==================== 新增: Inventory Accounting（库存会计）====================
+  rpc PostInventoryMovement(PostInventoryMovementRequest) returns (PostInventoryMovementResponse);
+  rpc GetInventoryBalance(GetInventoryBalanceRequest) returns (GetInventoryBalanceResponse);
+  rpc ValueInventory(ValueInventoryRequest) returns (ValueInventoryResponse);
+
+  // ==================== 新增: Special GL Transactions（特殊总账交易）====================
+  rpc CreateSpecialGLIndicator(CreateSpecialGLIndicatorRequest) returns (CreateSpecialGLIndicatorResponse);
+  rpc GetSpecialGLIndicator(GetSpecialGLIndicatorRequest) returns (GetSpecialGLIndicatorResponse);
+  rpc ListSpecialGLIndicators(ListSpecialGLIndicatorsRequest) returns (ListSpecialGLIndicatorsResponse);
+  rpc PostSpecialGLDocument(PostSpecialGLDocumentRequest) returns (PostSpecialGLDocumentResponse);
+
+  // ==================== 新增: Number Ranges（凭证编号范围）====================
+  rpc CreateNumberRange(CreateNumberRangeRequest) returns (CreateNumberRangeResponse);
+  rpc UpdateNumberRange(UpdateNumberRangeRequest) returns (UpdateNumberRangeResponse);
+  rpc GetNumberRange(GetNumberRangeRequest) returns (GetNumberRangeResponse);
+  rpc ListNumberRanges(ListNumberRangesRequest) returns (ListNumberRangesResponse);
+
+  // ==================== 新增: Foreign Currency Valuation（外币重估）====================
+  rpc RunForeignCurrencyValuation(RunForeignCurrencyValuationRequest) returns (RunForeignCurrencyValuationResponse);
+
+  // ==================== 新增: Carry Forward Balances（余额结转）====================
+  rpc RunBalanceCarryForward(RunBalanceCarryForwardRequest) returns (RunBalanceCarryForwardResponse);
+
+  // ==================== 新增: Financial Statement Versions（财务报表版本）====================
+  rpc CreateFinancialStatementVersion(CreateFinancialStatementVersionRequest) returns (CreateFinancialStatementVersionResponse);
+  rpc GetFinancialStatementVersion(GetFinancialStatementVersionRequest) returns (GetFinancialStatementVersionResponse);
+  rpc ListFinancialStatementVersions(ListFinancialStatementVersionsRequest) returns (ListFinancialStatementVersionsResponse);
+
+  // ==================== 新增: Chart of Accounts Assignment（科目表分配）====================
+  rpc AssignChartsOfAccountsToCompanyCode(AssignChartsOfAccountsToCompanyCodeRequest) returns (AssignChartsOfAccountsToCompanyCodeResponse);
+
+  // ==================== 新增: Field Status Variant（字段状态变式）====================
+  rpc CreateFieldStatusVariant(CreateFieldStatusVariantRequest) returns (CreateFieldStatusVariantResponse);
+  rpc UpdateFieldStatusVariant(UpdateFieldStatusVariantRequest) returns (UpdateFieldStatusVariantResponse);
+  rpc GetFieldStatusVariant(GetFieldStatusVariantRequest) returns (GetFieldStatusVariantResponse);
+  rpc ListFieldStatusVariants(ListFieldStatusVariantsRequest) returns (ListFieldStatusVariantsResponse);
+
+  // ==================== 新增: Functional Area（功能范围）====================
+  rpc CreateFunctionalArea(CreateFunctionalAreaRequest) returns (CreateFunctionalAreaResponse);
+  rpc GetFunctionalArea(GetFunctionalAreaRequest) returns (GetFunctionalAreaResponse);
+  rpc ListFunctionalAreas(ListFunctionalAreasRequest) returns (ListFunctionalAreasResponse);
+
+  // ==================== 新增: Business Area（业务范围）====================
+  rpc CreateBusinessArea(CreateBusinessAreaRequest) returns (CreateBusinessAreaResponse);
+  rpc GetBusinessArea(GetBusinessAreaRequest) returns (GetBusinessAreaResponse);
+  rpc ListBusinessAreas(ListBusinessAreasRequest) returns (ListBusinessAreasResponse);
+
+  // ==================== 新增: Allowance for Doubtful Accounts（坏账准备）====================
+  rpc RunBadDebtProvision(RunBadDebtProvisionRequest) returns (RunBadDebtProvisionResponse);
+
+  // ==================== 新增: Reconciliation Statement（对账单）====================
+  rpc GenerateReconciliationStatement(GenerateReconciliationStatementRequest) returns (GenerateReconciliationStatementResponse);
+
+  // ==================== 新增: Advanced Clearing（高级清账）====================
+  rpc ClearDocumentsAdvanced(ClearDocumentsAdvancedRequest) returns (ClearDocumentsAdvancedResponse);
+  rpc ResetClearing(ResetClearingRequest) returns (ResetClearingResponse);
+
+  // ==================== 新增: Advanced Reversal（高级冲销）====================
+  rpc ReverseDocumentAdvanced(ReverseDocumentAdvancedRequest) returns (ReverseDocumentAdvancedResponse);
+}
+// ============================================================================
+// Chart of Accounts（科目表）
+// ============================================================================
+message ChartOfAccounts {
   string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 科目表代码，如 "INT", "CHN"
+  string name = 4; // 科目表名称
+  string language = 5; // 语言，如 "zh", "en"
+  string description = 6;
+  bool is_active = 7;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateChartOfAccountsRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string language = 4;
+  string description = 5;
+  string created_by = 100;
+}
+message CreateChartOfAccountsResponse {
+  ChartOfAccounts chart_of_accounts = 1;
+}
+message GetChartOfAccountsRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string code = 3;
+  }
+}
+message GetChartOfAccountsResponse {
+  ChartOfAccounts chart_of_accounts = 1;
+}
+message ListChartOfAccountsRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+}
+message ListChartOfAccountsResponse {
+  repeated ChartOfAccounts chart_of_accounts = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+// ============================================================================
+// GL Account（总账科目）- 支持层次结构
+// ============================================================================
+enum AccountType {
+  ACCOUNT_TYPE_UNSPECIFIED = 0;
+  ACCOUNT_TYPE_ASSET = 1; // 资产
+  ACCOUNT_TYPE_LIABILITY = 2; // 负债
+  ACCOUNT_TYPE_EQUITY = 3; // 所有者权益
+  ACCOUNT_TYPE_REVENUE = 4; // 收入
+  ACCOUNT_TYPE_EXPENSE = 5; // 费用
+}
+enum CurrencyType {
+  CURRENCY_TYPE_UNSPECIFIED = 0;
+  CURRENCY_TYPE_LOCAL = 1; // 本位币
+  CURRENCY_TYPE_FOREIGN = 2; // 外币
+  CURRENCY_TYPE_DUAL = 3; // 双币
+}
+message GLAccount {
+  string id = 1;
+  string tenant_id = 2;
+  string chart_of_accounts_id = 3;
+  string account_number = 4; // 科目编号，最大10位
+  string account_name = 5; // 科目名称
+  string account_name_en = 6; // 英文名称
+  string account_group = 7; // 科目组
+  AccountType account_type = 8;
+
+  // 层次结构
+  string parent_account_id = 9; // 父科目ID
+  int32 level = 10; // 层次级别（1为顶层）
+  string hierarchy_path = 11; // 层次路径，如 "100000/110000/110100"
+  bool is_header = 12; // 是否统驭科目（不能直接过账）
+
+  // 科目属性
+  bool is_balance_sheet_account = 20;
+  bool is_pl_account = 21; // 损益表科目
+  bool posting_allowed = 22; // 允许过账
+  bool line_item_display = 23; // 管理行项目
+  bool open_item_management = 24; // 管理未清项
+
+  // 货币设置
+  CurrencyType currency_type = 30;
+  string account_currency = 31; // 科目货币（外币科目时）
+  bool exchange_rate_required = 32; // 需要汇率
+
+  // 税务
+  bool tax_relevant = 40;
+
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateGLAccountRequest {
+  string tenant_id = 1;
+  string chart_of_accounts_id = 2;
+  string account_number = 3;
+  string account_name = 4;
+  string account_name_en = 5;
+  string account_group = 6;
+  AccountType account_type = 7;
+  string parent_account_id = 8; // 父科目
+  bool is_header = 9;
+  bool is_balance_sheet_account = 10;
+  bool is_pl_account = 11;
+  bool posting_allowed = 12;
+  bool line_item_display = 13;
+  bool open_item_management = 14;
+  CurrencyType currency_type = 15;
+  string account_currency = 16;
+  bool tax_relevant = 17;
+  string created_by = 100;
+}
+message CreateGLAccountResponse {
+  GLAccount gl_account = 1;
+}
+message UpdateGLAccountRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  GLAccount gl_account = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateGLAccountResponse {
+  GLAccount gl_account = 1;
+}
+message GetGLAccountRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string account_number = 3;
+  }
+  string chart_of_accounts_id = 4; // 按科目编号查询时需要
+}
+message GetGLAccountResponse {
+  GLAccount gl_account = 1;
+}
+message ListGLAccountsRequest {
+  string tenant_id = 1;
+  string chart_of_accounts_id = 2;
+  ListGLAccountsFilter filter = 3;
+  killer.common.v1.PageRequest pagination = 4;
+}
+message ListGLAccountsFilter {
+  repeated AccountType account_types = 1;
+  string account_group = 2;
+  bool only_posting_allowed = 3;
+  bool only_with_line_items = 4;
+  string search_term = 5; // 搜索科目编号或名称
+  string parent_account_id = 6; // 查询某科目的子科目
+  int32 level = 7; // 查询特定层次的科目
+}
+message ListGLAccountsResponse {
+  repeated GLAccount gl_accounts = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+message GetGLAccountHierarchyRequest {
+  string tenant_id = 1;
+  string chart_of_accounts_id = 2;
+  string root_account_id = 3; // 根科目ID，为空则返回所有顶层科目
+  int32 max_depth = 4; // 最大深度，0表示全部
+}
+message GLAccountNode {
+  GLAccount account = 1;
+  repeated GLAccountNode children = 2;
+}
+message GetGLAccountHierarchyResponse {
+  repeated GLAccountNode hierarchy = 1;
+}
+// ============================================================================
+// Company Code（公司代码）
+// ============================================================================
+message CompanyCode {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 公司代码，如 "1000"
+  string name = 4; // 公司名称
+  string country = 5; // 国家代码
+  string currency = 6; // 本位币
+  string language = 7;
+  string fiscal_year_variant = 8; // 会计年度变式代码
+  string chart_of_accounts_code = 9;
+
+  // 地址信息
+  killer.common.v1.Address address = 10;
+
+  // 控制参数
+  string field_status_variant = 20;
+  string posting_period_variant = 21;
+
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateCompanyCodeRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string country = 4;
+  string currency = 5;
+  string language = 6;
+  string fiscal_year_variant = 7;
+  string chart_of_accounts_code = 8;
+  killer.common.v1.Address address = 9;
+  string created_by = 100;
+}
+message CreateCompanyCodeResponse {
+  CompanyCode company_code = 1;
+}
+message UpdateCompanyCodeRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  CompanyCode company_code = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateCompanyCodeResponse {
+  CompanyCode company_code = 1;
+}
+message GetCompanyCodeRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string code = 3;
+  }
+}
+message GetCompanyCodeResponse {
+  CompanyCode company_code = 1;
+}
+message ListCompanyCodesRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+}
+message ListCompanyCodesResponse {
+  repeated CompanyCode company_codes = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+// ============================================================================
+// Fiscal Year Variant（会计年度变式）- 支持非自然年
+// ============================================================================
+message FiscalYearVariant {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 变式代码，如 "K4" (4月开始)
+  string name = 4;
+  string description = 5;
+
+  // 会计年度设置
+  int32 number_of_periods = 10; // 期间数，通常12
+  int32 number_of_special_periods = 11; // 特殊期间数，通常4
+
+  // 年度开始月份
+  int32 fiscal_year_start_month = 20; // 1-12，1表示1月，4表示4月
+  int32 fiscal_year_start_day = 21; // 1-31
+
+  // 期间定义
+  repeated FiscalPeriod periods = 30;
+
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message FiscalPeriod {
+  int32 period_number = 1; // 期间号，1-12为常规期间，13-16为特殊期间
+  int32 start_month = 2;
+  int32 start_day = 3;
+  int32 end_month = 4;
+  int32 end_day = 5;
+  bool is_special_period = 6;
+}
+message CreateFiscalYearVariantRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  int32 number_of_periods = 5;
+  int32 number_of_special_periods = 6;
+  int32 fiscal_year_start_month = 7;
+  int32 fiscal_year_start_day = 8;
+  repeated FiscalPeriod periods = 9;
+  string created_by = 100;
+}
+message CreateFiscalYearVariantResponse {
+  FiscalYearVariant fiscal_year_variant = 1;
+}
+message GetFiscalYearVariantRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string code = 3;
+  }
+}
+message GetFiscalYearVariantResponse {
+  FiscalYearVariant fiscal_year_variant = 1;
+}
+message ListFiscalYearVariantsRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+}
+message ListFiscalYearVariantsResponse {
+  repeated FiscalYearVariant fiscal_year_variants = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+// ============================================================================
+// Exchange Rates（汇率）- 支持自动更新
+// ============================================================================
+enum ExchangeRateType {
+  EXCHANGE_RATE_TYPE_UNSPECIFIED = 0;
+  EXCHANGE_RATE_TYPE_AVERAGE = 1; // 平均汇率
+  EXCHANGE_RATE_TYPE_BUYING = 2; // 买入汇率
+  EXCHANGE_RATE_TYPE_SELLING = 3; // 卖出汇率
+  EXCHANGE_RATE_TYPE_FIXED = 4; // 固定汇率
+}
+message ExchangeRate {
+  string id = 1;
+  string tenant_id = 2;
+  google.protobuf.Timestamp effective_date = 3;
+  string from_currency = 4; // 源货币
+  string to_currency = 5; // 目标货币
+  ExchangeRateType rate_type = 6;
+
+  // 汇率（to_currency = from_currency * rate）
+  string rate = 7; // 使用 string 避免精度问题
+
+  // 间接汇率（from_currency = to_currency * inverse_rate）
+  string inverse_rate = 8;
+
+  // 数据来源
+  string source = 10; // "MANUAL", "AUTO", "API"
+  string source_provider = 11; // 如 "ECB", "央行"
+
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateExchangeRateRequest {
+  string tenant_id = 1;
+  google.protobuf.Timestamp effective_date = 2;
+  string from_currency = 3;
+  string to_currency = 4;
+  ExchangeRateType rate_type = 5;
+  string rate = 6;
+  string source = 7;
+  string created_by = 100;
+}
+message CreateExchangeRateResponse {
+  ExchangeRate exchange_rate = 1;
+}
+message GetExchangeRateRequest {
+  string tenant_id = 1;
+  google.protobuf.Timestamp date = 2;
+  string from_currency = 3;
+  string to_currency = 4;
+  ExchangeRateType rate_type = 5;
+}
+message GetExchangeRateResponse {
+  ExchangeRate exchange_rate = 1;
+}
+message ListExchangeRatesRequest {
+  string tenant_id = 1;
+  google.protobuf.Timestamp date_from = 2;
+  google.protobuf.Timestamp date_to = 3;
+  string currency = 4; // 查询与此货币相关的所有汇率
+  killer.common.v1.PageRequest pagination = 5;
+}
+message ListExchangeRatesResponse {
+  repeated ExchangeRate exchange_rates = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+message UpdateExchangeRatesAutoRequest {
+  string tenant_id = 1;
+  google.protobuf.Timestamp date = 2;
+  repeated string currencies = 3; // 要更新的货币列表
+  string provider = 4; // 汇率数据提供商
+  string updated_by = 100;
+}
+message UpdateExchangeRatesAutoResponse {
+  int32 updated_count = 1;
+  repeated ExchangeRate exchange_rates = 2;
+}
+// ============================================================================
+// Accounting Document（会计凭证）
+// ============================================================================
+enum DocumentStatus {
+  DOCUMENT_STATUS_UNSPECIFIED = 0;
+  DOCUMENT_STATUS_DRAFT = 1; // 草稿
+  DOCUMENT_STATUS_POSTED = 2; // 已过账
+  DOCUMENT_STATUS_REVERSED = 3; // 已冲销
+  DOCUMENT_STATUS_CLEARED = 4; // 已清账
+}
+enum DebitCredit {
+  DEBIT_CREDIT_UNSPECIFIED = 0;
+  DEBIT_CREDIT_DEBIT = 1; // 借方
+  DEBIT_CREDIT_CREDIT = 2; // 贷方
+}
+message AccountingDocument {
+  string id = 1;
+  string tenant_id = 2;
+  string company_code = 3;
+  string document_number = 4; // 凭证号
+  int32 fiscal_year = 5; // 4位会计年度
+
+  google.protobuf.Timestamp document_date = 10;
+  google.protobuf.Timestamp posting_date = 11;
+  string document_type = 12; // 凭证类型
+  string reference = 13; // 参考凭证号
+  string header_text = 14;
+  string currency = 15; // 凭证货币
+
+  // 状态
+  DocumentStatus status = 20;
+  google.protobuf.Timestamp posted_at = 21;
+  string posted_by = 22;
+
+  // 冲销信息
+  string reversal_reason = 30;
+  string reversed_document_id = 31;
+  string reversing_document_id = 32;
+
+  // 行项目
+  repeated DocumentLineItem line_items = 40;
+
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message DocumentLineItem {
+  string id = 1;
+  int32 line_number = 2;
+  string gl_account = 3; // 科目编号
+
+  // 金额
+  killer.common.v1.Money amount_local = 10; // 本位币金额
+  killer.common.v1.Money amount_document = 11; // 凭证货币金额
+  DebitCredit debit_credit = 12;
+
+  // 汇率（外币时）
+  string exchange_rate = 13;
+
+  // 业务伙伴
+  string business_partner_id = 20;
+  string business_partner_type = 21; // CUSTOMER, VENDOR
+
+  // 成本对象
+  string cost_center = 30;
+  string profit_center = 31;
+
+  // 税务
+  string tax_code = 40;
+  killer.common.v1.Money tax_amount = 41;
+
+  // 付款信息
+  string payment_terms = 50;
+  google.protobuf.Timestamp due_date = 51;
+
+  // 清账
+  string clearing_document_id = 60;
+  google.protobuf.Timestamp clearing_date = 61;
+
+  // 文本
+  string item_text = 70;
+  string reference_key = 71;
+}
+message CreateDocumentRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  google.protobuf.Timestamp document_date = 3;
+  google.protobuf.Timestamp posting_date = 4;
+  string document_type = 5;
+  string reference = 6;
+  string header_text = 7;
+  string currency = 8;
+  repeated DocumentLineItemInput line_items = 9;
+  string created_by = 100;
+}
+message DocumentLineItemInput {
+  string gl_account = 1;
+  killer.common.v1.Money amount = 2;
+  DebitCredit debit_credit = 3;
+  string business_partner_id = 4;
+  string business_partner_type = 5;
+  string cost_center = 6;
+  string profit_center = 7;
+  string tax_code = 8;
+  string payment_terms = 9;
+  google.protobuf.Timestamp due_date = 10;
+  string item_text = 11;
+  string reference_key = 12;
+}
+message CreateDocumentResponse {
+  AccountingDocument document = 1;
+}
+message PostDocumentRequest {
+  string tenant_id = 1;
+  string document_id = 2;
+  int64 expected_version = 3;
+  string posted_by = 100;
+}
+message PostDocumentResponse {
+  AccountingDocument document = 1;
+}
+message ReverseDocumentRequest {
+  string tenant_id = 1;
+  string document_id = 2;
+  string reversal_reason = 3;
+  google.protobuf.Timestamp reversal_date = 4;
+  string reversed_by = 100;
+}
+message ReverseDocumentResponse {
+  AccountingDocument original_document = 1;
+  AccountingDocument reversal_document = 2;
+}
+message GetDocumentRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    DocumentNumberIdentifier document_number = 3;
+  }
+}
+message DocumentNumberIdentifier {
+  string company_code = 1;
+  int32 fiscal_year = 2;
+  string document_number = 3;
+}
+message GetDocumentResponse {
+  AccountingDocument document = 1;
+}
+message ListDocumentsRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  ListDocumentsFilter filter = 3;
+  killer.common.v1.PageRequest pagination = 4;
+}
+message ListDocumentsFilter {
+  int32 fiscal_year = 1;
+  repeated DocumentStatus statuses = 2;
+  string document_type = 3;
+  google.protobuf.Timestamp posting_date_from = 4;
+  google.protobuf.Timestamp posting_date_to = 5;
+  string gl_account = 6;
+  string business_partner_id = 7;
+}
+message ListDocumentsResponse {
+  repeated AccountingDocument documents = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+message ClearDocumentsRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  string gl_account = 3;
+  repeated string document_ids = 4; // 要清账的凭证ID列表
+  google.protobuf.Timestamp clearing_date = 5;
+  string cleared_by = 100;
+}
+message ClearDocumentsResponse {
+  int32 cleared_count = 1;
+  repeated AccountingDocument documents = 2;
+}
+// ============================================================================
+// Balance & Line Items（余额和明细）
+// ============================================================================
+message GetGLAccountBalanceRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  string gl_account = 3;
+  int32 fiscal_year = 4;
+  int32 period = 5; // 会计期间（1-12）
+}
+message GLAccountBalance {
+  string gl_account = 1;
+  string account_name = 2;
+  killer.common.v1.Money opening_balance = 3;
+  killer.common.v1.Money debit_total = 4;
+  killer.common.v1.Money credit_total = 5;
+  killer.common.v1.Money closing_balance = 6;
+}
+message GetGLAccountBalanceResponse {
+  GLAccountBalance balance = 1;
+}
+message GetGLAccountLineItemsRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  string gl_account = 3;
+  int32 fiscal_year = 4;
+  bool only_open_items = 5; // 只显示未清项
+  killer.common.v1.PageRequest pagination = 6;
+}
+message GetGLAccountLineItemsResponse {
+  repeated DocumentLineItem line_items = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+message GetCustomerBalanceRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  string customer_id = 3;
+  int32 fiscal_year = 4;
+}
+message GetCustomerBalanceResponse {
+  string customer_id = 1;
+  string customer_name = 2;
+  killer.common.v1.Money total_receivables = 3;
+  killer.common.v1.Money overdue_amount = 4;
+  repeated AgingBucket aging = 5;
+}
+message AgingBucket {
+  string label = 1; // 如 "0-30天", "31-60天"
+  int32 days_from = 2;
+  int32 days_to = 3;
+  killer.common.v1.Money amount = 4;
+  int32 document_count = 5;
+}
+message GetVendorBalanceRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  string vendor_id = 3;
+  int32 fiscal_year = 4;
+}
+message GetVendorBalanceResponse {
+  string vendor_id = 1;
+  string vendor_name = 2;
+  killer.common.v1.Money total_payables = 3;
+  killer.common.v1.Money overdue_amount = 4;
+  repeated AgingBucket aging = 5;
+}
+// ============================================================================
+// Cost Center（成本中心） - 支持层次结构
+// ============================================================================
+message CostCenter {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 成本中心代码
+  string name = 4;
+  string description = 5;
+  string parent_id = 6; // 父成本中心ID
+  int32 level = 7;
+  string hierarchy_path = 8;
+  bool is_active = 9;
+  string responsible_person = 10; // 负责人
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateCostCenterRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  string parent_id = 5;
+  string responsible_person = 6;
+  string created_by = 100;
+}
+message CreateCostCenterResponse {
+  CostCenter cost_center = 1;
+}
+message UpdateCostCenterRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  CostCenter cost_center = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateCostCenterResponse {
+  CostCenter cost_center = 1;
+}
+message GetCostCenterRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string code = 3;
+  }
+}
+message GetCostCenterResponse {
+  CostCenter cost_center = 1;
+}
+message ListCostCentersRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+  string search_term = 3;
+  string parent_id = 4;
+}
+message ListCostCentersResponse {
+  repeated CostCenter cost_centers = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+message GetCostCenterHierarchyRequest {
+  string tenant_id = 1;
+  string root_id = 2;
+  int32 max_depth = 3;
+}
+message CostCenterNode {
+  CostCenter cost_center = 1;
+  repeated CostCenterNode children = 2;
+}
+message GetCostCenterHierarchyResponse {
+  repeated CostCenterNode hierarchy = 1;
+}
+// ============================================================================
+// Profit Center（利润中心） - 支持层次结构
+// ============================================================================
+message ProfitCenter {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 利润中心代码
+  string name = 4;
+  string description = 5;
+  string parent_id = 6; // 父利润中心ID
+  int32 level = 7;
+  string hierarchy_path = 8;
+  bool is_active = 9;
+  string segment = 10; // 细分
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateProfitCenterRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  string parent_id = 5;
+  string segment = 6;
+  string created_by = 100;
+}
+message CreateProfitCenterResponse {
+  ProfitCenter profit_center = 1;
+}
+message UpdateProfitCenterRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  ProfitCenter profit_center = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateProfitCenterResponse {
+  ProfitCenter profit_center = 1;
+}
+message GetProfitCenterRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string code = 3;
+  }
+}
+message GetProfitCenterResponse {
+  ProfitCenter profit_center = 1;
+}
+message ListProfitCentersRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+  string search_term = 3;
+  string parent_id = 4;
+}
+message ListProfitCentersResponse {
+  repeated ProfitCenter profit_centers = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+message GetProfitCenterHierarchyRequest {
+  string tenant_id = 1;
+  string root_id = 2;
+  int32 max_depth = 3;
+}
+message ProfitCenterNode {
+  ProfitCenter profit_center = 1;
+  repeated ProfitCenterNode children = 2;
+}
+message GetProfitCenterHierarchyResponse {
+  repeated ProfitCenterNode hierarchy = 1;
+}
+// ============================================================================
+// Document Type（凭证类型）
+// ============================================================================
+message DocumentType {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 凭证类型代码，如 "SA" for GL, "KR" for Vendor Invoice
+  string name = 4;
+  string description = 5;
+  bool allow_negative_posting = 6; // 允许负数过账
+  string number_range = 7; // 编号范围
+  bool reversal_allowed = 8; // 允许冲销
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateDocumentTypeRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  bool allow_negative_posting = 5;
+  string number_range = 6;
+  bool reversal_allowed = 7;
+  string created_by = 100;
+}
+message CreateDocumentTypeResponse {
+  DocumentType document_type = 1;
+}
+message UpdateDocumentTypeRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  DocumentType document_type = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateDocumentTypeResponse {
+  DocumentType document_type = 1;
+}
+message GetDocumentTypeRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string code = 3;
+  }
+}
+message GetDocumentTypeResponse {
+  DocumentType document_type = 1;
+}
+message ListDocumentTypesRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+}
+message ListDocumentTypesResponse {
+  repeated DocumentType document_types = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+// ============================================================================
+// Posting Period Variant（过账期间变式）
+// ============================================================================
+message PostingPeriodVariant {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 变式代码，如 "0001"
+  string name = 4;
+  string description = 5;
+  repeated PostingPeriod periods = 6; // 当前打开的期间
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message PostingPeriod {
+  int32 fiscal_year = 1;
+  int32 from_period = 2;
+  int32 to_period = 3;
+  bool is_special = 4;
+}
+message CreatePostingPeriodVariantRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  string created_by = 100;
+}
+message CreatePostingPeriodVariantResponse {
+  PostingPeriodVariant posting_period_variant = 1;
+}
+message UpdatePostingPeriodVariantRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  PostingPeriodVariant posting_period_variant = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdatePostingPeriodVariantResponse {
+  PostingPeriodVariant posting_period_variant = 1;
+}
+message GetPostingPeriodVariantRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string code = 3;
+  }
+}
+message GetPostingPeriodVariantResponse {
+  PostingPeriodVariant posting_period_variant = 1;
+}
+message ListPostingPeriodVariantsRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+}
+message ListPostingPeriodVariantsResponse {
+  repeated PostingPeriodVariant posting_period_variants = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+message OpenPostingPeriodsRequest {
+  string tenant_id = 1;
+  string variant_code = 2;
+  int32 fiscal_year = 3;
+  int32 from_period = 4;
+  int32 to_period = 5;
+  bool open_special = 6;
+  string updated_by = 100;
+}
+message OpenPostingPeriodsResponse {
+  PostingPeriodVariant posting_period_variant = 1;
+}
+message ClosePostingPeriodsRequest {
+  string tenant_id = 1;
+  string variant_code = 2;
+  int32 fiscal_year = 3;
+  int32 period = 4;
+  string updated_by = 100;
+}
+message ClosePostingPeriodsResponse {
+  PostingPeriodVariant posting_period_variant = 1;
+}
+// ============================================================================
+// Tax Code（税码）
+// ============================================================================
+enum TaxType {
+  TAX_TYPE_UNSPECIFIED = 0;
+  TAX_TYPE_INPUT = 1; // 输入税
+  TAX_TYPE_OUTPUT = 2; // 输出税
+  TAX_TYPE_WITHHOLDING = 3; // 预提税
+}
+message TaxCode {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 税码，如 "A1"
+  string description = 4;
+  TaxType tax_type = 5;
+  double tax_rate = 6; // 税率百分比
+  string tax_account = 7; // 税科目
+  bool is_active = 8;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateTaxCodeRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string description = 3;
+  TaxType tax_type = 4;
+  double tax_rate = 5;
+  string tax_account = 6;
+  string created_by = 100;
+}
+message CreateTaxCodeResponse {
+  TaxCode tax_code = 1;
+}
+message UpdateTaxCodeRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  TaxCode tax_code = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateTaxCodeResponse {
+  TaxCode tax_code = 1;
+}
+message GetTaxCodeRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string code = 3;
+  }
+}
+message GetTaxCodeResponse {
+  TaxCode tax_code = 1;
+}
+message ListTaxCodesRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+  TaxType tax_type = 3;
+}
+message ListTaxCodesResponse {
+  repeated TaxCode tax_codes = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+// ============================================================================
+// Ledger（平行账簿）
+// ============================================================================
+enum LedgerType {
+  LEDGER_TYPE_UNSPECIFIED = 0;
+  LEDGER_TYPE_LEADING = 1; // 主账簿
+  LEDGER_TYPE_NON_LEADING = 2; // 非主账簿
+}
+message Ledger {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 账簿代码，如 "0L"
+  string name = 4;
+  string description = 5;
+  LedgerType ledger_type = 6;
+  string accounting_principle = 7; // 如 "IFRS", "US-GAAP"
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateLedgerRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  LedgerType ledger_type = 5;
+  string accounting_principle = 6;
+  string created_by = 100;
+}
+message CreateLedgerResponse {
+  Ledger ledger = 1;
+}
+message UpdateLedgerRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  Ledger ledger = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateLedgerResponse {
+  Ledger ledger = 1;
+}
+message GetLedgerRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string code = 3;
+  }
+}
+message GetLedgerResponse {
+  Ledger ledger = 1;
+}
+message ListLedgersRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+}
+message ListLedgersResponse {
+  repeated Ledger ledgers = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+message AssignLedgerToCompanyCodeRequest {
+  string tenant_id = 1;
+  string company_code_id = 2;
+  string ledger_id = 3;
+  bool is_leading = 4;
+  string updated_by = 100;
+}
+message AssignLedgerToCompanyCodeResponse {
+  CompanyCode company_code = 1;
+}
+// ============================================================================
+// Asset（固定资产）
+// ============================================================================
+enum DepreciationMethod {
+  DEPRECIATION_METHOD_UNSPECIFIED = 0;
+  DEPRECIATION_METHOD_STRAIGHT_LINE = 1; // 直线法
+  DEPRECIATION_METHOD_DECLINING_BALANCE = 2; // 双倍余额递减法
+}
+message Asset {
+  string id = 1;
+  string tenant_id = 2;
+  string asset_number = 3; // 资产编号
+  string description = 4;
+  string asset_class = 5; // 资产类
+  killer.common.v1.Money acquisition_cost = 6; // 购置成本
+  google.protobuf.Timestamp acquisition_date = 7;
+  int32 useful_life_years = 8; // 使用年限
+  DepreciationMethod depreciation_method = 9;
+  killer.common.v1.Money accumulated_depreciation = 10; // 累计折旧
+  string cost_center = 11;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateAssetRequest {
+  string tenant_id = 1;
+  string asset_number = 2;
+  string description = 3;
+  string asset_class = 4;
+  killer.common.v1.Money acquisition_cost = 5;
+  google.protobuf.Timestamp acquisition_date = 6;
+  int32 useful_life_years = 7;
+  DepreciationMethod depreciation_method = 8;
+  string cost_center = 9;
+  string created_by = 100;
+}
+message CreateAssetResponse {
+  Asset asset = 1;
+}
+message UpdateAssetRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  Asset asset = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateAssetResponse {
+  Asset asset = 1;
+}
+message GetAssetRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string asset_number = 3;
+  }
+}
+message GetAssetResponse {
+  Asset asset = 1;
+}
+message ListAssetsRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+  string asset_class = 3;
+  string cost_center = 4;
+}
+message ListAssetsResponse {
+  repeated Asset assets = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+message DepreciateAssetsRequest {
+  string tenant_id = 1;
+  google.protobuf.Timestamp depreciation_date = 2;
+  string company_code = 3;
+  string updated_by = 100;
+}
+message DepreciateAssetsResponse {
+  int32 depreciated_count = 1;
+  repeated AccountingDocument documents = 2; // 生成的折旧凭证
+}
+message RetireAssetRequest {
+  string tenant_id = 1;
+  string asset_id = 2;
+  google.protobuf.Timestamp retirement_date = 3;
+  killer.common.v1.Money retirement_amount = 4;
+  string retirement_reason = 5;
+  string updated_by = 100;
+}
+message RetireAssetResponse {
+  Asset asset = 1;
+  AccountingDocument retirement_document = 2;
+}
+message GetAssetBalanceRequest {
+  string tenant_id = 1;
+  string asset_id = 2;
+  int32 fiscal_year = 3;
+}
+message GetAssetBalanceResponse {
+  Asset asset = 1;
+  killer.common.v1.Money net_book_value = 2;
+  killer.common.v1.Money accumulated_depreciation = 3;
+}
+// ============================================================================
+// Vendor/Customer（供应商/客户） & Invoice/Payment（发票/付款）
+// ============================================================================
+message BusinessPartner {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3;
+  string name = 4;
+  string type = 5; // "VENDOR" or "CUSTOMER"
+  killer.common.v1.Address address = 6;
+  string payment_terms = 7;
+  string tax_number = 8;
+  bool is_active = 9;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateVendorRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  killer.common.v1.Address address = 4;
+  string payment_terms = 5;
+  string tax_number = 6;
+  string created_by = 100;
+}
+message CreateVendorResponse {
+  BusinessPartner vendor = 1;
+}
+message CreateCustomerRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  killer.common.v1.Address address = 4;
+  string payment_terms = 5;
+  string tax_number = 6;
+  string created_by = 100;
+}
+message CreateCustomerResponse {
+  BusinessPartner customer = 1;
+}
+message Invoice {
+  string id = 1;
+  string tenant_id = 2;
+  string invoice_number = 3;
+  string business_partner_id = 4;
+  string type = 5; // "AP" or "AR"
+  killer.common.v1.Money amount = 6;
+  google.protobuf.Timestamp invoice_date = 7;
+  google.protobuf.Timestamp due_date = 8;
+  string status = 9; // "OPEN", "PAID", "OVERDUE"
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateInvoiceRequest {
+  string tenant_id = 1;
+  string invoice_number = 2;
+  string business_partner_id = 3;
+  string type = 4;
+  killer.common.v1.Money amount = 5;
+  google.protobuf.Timestamp invoice_date = 6;
+  google.protobuf.Timestamp due_date = 7;
+  string created_by = 100;
+}
+message CreateInvoiceResponse {
+  Invoice invoice = 1;
+  AccountingDocument document = 2; // 生成的凭证
+}
+message ProcessPaymentRequest {
+  string tenant_id = 1;
+  repeated string invoice_ids = 2;
+  killer.common.v1.Money payment_amount = 3;
+  google.protobuf.Timestamp payment_date = 4;
+  string payment_method = 5;
+  string updated_by = 100;
+}
+message ProcessPaymentResponse {
+  int32 paid_count = 1;
+  AccountingDocument payment_document = 2;
+}
+message DunningProcessRequest {
+  string tenant_id = 1;
+  string customer_id = 2;
+  google.protobuf.Timestamp dunning_date = 3;
+  string dunning_level = 4; // "REMINDER", "WARNING"
+  string updated_by = 100;
+}
+message DunningProcessResponse {
+  repeated Invoice overdue_invoices = 1;
+  string dunning_letter = 2; // 生成的催款函内容
+}
+message GetOverdueInvoicesRequest {
+  string tenant_id = 1;
+  string business_partner_id = 2;
+  string type = 3; // "AP" or "AR"
+  google.protobuf.Timestamp as_of_date = 4;
+  killer.common.v1.PageRequest pagination = 5;
+}
+message GetOverdueInvoicesResponse {
+  repeated Invoice invoices = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+// ============================================================================
+// Account Determination Rule（自动会计确定规则）
+// ============================================================================
+message AccountDeterminationRule {
+  string id = 1;
+  string tenant_id = 2;
+  string transaction_type = 3; // 如 "INV" for Inventory, "TAX" for Tax
+  string chart_of_accounts_id = 4;
+  string condition = 5; // 条件，如 "Material Type = RAW"
+  string gl_account = 6; // 确定的科目
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateAccountDeterminationRuleRequest {
+  string tenant_id = 1;
+  string transaction_type = 2;
+  string chart_of_accounts_id = 3;
+  string condition = 4;
+  string gl_account = 5;
+  string created_by = 100;
+}
+message CreateAccountDeterminationRuleResponse {
+  AccountDeterminationRule rule = 1;
+}
+message UpdateAccountDeterminationRuleRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  AccountDeterminationRule rule = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateAccountDeterminationRuleResponse {
+  AccountDeterminationRule rule = 1;
+}
+message GetAccountDeterminationRuleRequest {
+  string tenant_id = 1;
+  string id = 2;
+}
+message GetAccountDeterminationRuleResponse {
+  AccountDeterminationRule rule = 1;
+}
+message ListAccountDeterminationRulesRequest {
+  string tenant_id = 1;
+  string transaction_type = 2;
+  killer.common.v1.PageRequest pagination = 3;
+}
+message ListAccountDeterminationRulesResponse {
+  repeated AccountDeterminationRule rules = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+// ============================================================================
+// Internal Order（内部订单）
+// ============================================================================
+enum InternalOrderType {
+  INTERNAL_ORDER_TYPE_UNSPECIFIED = 0;
+  INTERNAL_ORDER_TYPE_OVERHEAD = 1; // 间接费用订单
+  INTERNAL_ORDER_TYPE_INVESTMENT = 2; // 投资订单
+  INTERNAL_ORDER_TYPE_ACCRUAL = 3; // 应计订单
+}
+message InternalOrder {
+  string id = 1;
+  string tenant_id = 2;
+  string order_number = 3; // 订单号
+  string description = 4;
+  InternalOrderType order_type = 5;
+  string responsible_person = 6;
+  string cost_center = 7; // 归属成本中心
+  killer.common.v1.Money planned_cost = 8;
+  killer.common.v1.Money actual_cost = 9;
+  string status = 10; // "CREATED", "RELEASED", "SETTLED"
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateInternalOrderRequest {
+  string tenant_id = 1;
+  string order_number = 2;
+  string description = 3;
+  InternalOrderType order_type = 4;
+  string responsible_person = 5;
+  string cost_center = 6;
+  killer.common.v1.Money planned_cost = 7;
+  string created_by = 100;
+}
+message CreateInternalOrderResponse {
+  InternalOrder internal_order = 1;
+}
+message UpdateInternalOrderRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  InternalOrder internal_order = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateInternalOrderResponse {
+  InternalOrder internal_order = 1;
+}
+message GetInternalOrderRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string order_number = 3;
+  }
+}
+message GetInternalOrderResponse {
+  InternalOrder internal_order = 1;
+}
+message ListInternalOrdersRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+  string cost_center = 3;
+  InternalOrderType order_type = 4;
+}
+message ListInternalOrdersResponse {
+  repeated InternalOrder internal_orders = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+message SettleInternalOrderRequest {
+  string tenant_id = 1;
+  string internal_order_id = 2;
+  google.protobuf.Timestamp settlement_date = 3;
+  string receiver = 4; // 结算接收方，如成本中心或资产
+  string updated_by = 100;
+}
+message SettleInternalOrderResponse {
+  InternalOrder internal_order = 1;
+  AccountingDocument settlement_document = 2;
+}
+// ============================================================================
+// Bank Account（银行账户）
+// ============================================================================
+message BankAccount {
+  string id = 1;
+  string tenant_id = 2;
+  string account_number = 3; // 银行账户号
+  string bank_code = 4; // 银行代码
+  string iban = 5; // IBAN
+  string swift = 6; // SWIFT代码
+  string currency = 7;
+  string company_code = 8;
+  killer.common.v1.Money balance = 9;
+  bool is_active = 10;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateBankAccountRequest {
+  string tenant_id = 1;
+  string account_number = 2;
+  string bank_code = 3;
+  string iban = 4;
+  string swift = 5;
+  string currency = 6;
+  string company_code = 7;
+  string created_by = 100;
+}
+message CreateBankAccountResponse {
+  BankAccount bank_account = 1;
+}
+message UpdateBankAccountRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  BankAccount bank_account = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateBankAccountResponse {
+  BankAccount bank_account = 1;
+}
+message GetBankAccountRequest {
+  string tenant_id = 1;
+  string id = 2;
+}
+message GetBankAccountResponse {
+  BankAccount bank_account = 1;
+}
+message ListBankAccountsRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  killer.common.v1.PageRequest pagination = 3;
+}
+message ListBankAccountsResponse {
+  repeated BankAccount bank_accounts = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+message ReconcileBankStatementRequest {
+  string tenant_id = 1;
+  string bank_account_id = 2;
+  repeated BankStatementLine lines = 3; // 银行对账单行
+  string updated_by = 100;
+}
+message BankStatementLine {
+  google.protobuf.Timestamp transaction_date = 1;
+  killer.common.v1.Money amount = 2;
+  string description = 3;
+  string reference = 4;
+}
+message ReconcileBankStatementResponse {
+  int32 reconciled_count = 1;
+  repeated AccountingDocument documents = 2; // 生成的调整凭证
+}
+// ============================================================================
+// Treasury Management（资金管理）
+// ============================================================================
+message CashPosition {
+  string id = 1;
+  string tenant_id = 2;
+  google.protobuf.Timestamp date = 3;
+  string company_code = 4;
+  killer.common.v1.Money total_cash = 5;
+  repeated CashFlowCategory flows = 6;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CashFlowCategory {
+  string category = 1; // 如 "INFLOW", "OUTFLOW"
+  killer.common.v1.Money amount = 2;
+}
+message CreateCashPositionRequest {
+  string tenant_id = 1;
+  google.protobuf.Timestamp date = 2;
+  string company_code = 3;
+  string created_by = 100;
+}
+message CreateCashPositionResponse {
+  CashPosition cash_position = 1;
+}
+message GetCashPositionRequest {
+  string tenant_id = 1;
+  google.protobuf.Timestamp date = 2;
+  string company_code = 3;
+}
+message GetCashPositionResponse {
+  CashPosition cash_position = 1;
+}
+message ForecastLiquidityRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  google.protobuf.Timestamp from_date = 3;
+  google.protobuf.Timestamp to_date = 4;
+}
+message LiquidityForecast {
+  google.protobuf.Timestamp date = 1;
+  killer.common.v1.Money forecasted_balance = 2;
+}
+message ForecastLiquidityResponse {
+  repeated LiquidityForecast forecasts = 1;
+}
+enum HedgingInstrumentType {
+  HEDGING_INSTRUMENT_TYPE_UNSPECIFIED = 0;
+  HEDGING_INSTRUMENT_TYPE_FORWARD = 1; // 远期合约
+  HEDGING_INSTRUMENT_TYPE_OPTION = 2; // 期权
+  HEDGING_INSTRUMENT_TYPE_SWAP = 3; // 互换
+}
+message HedgingInstrument {
+  string id = 1;
+  string tenant_id = 2;
+  HedgingInstrumentType instrument_type = 3;
+  google.protobuf.Timestamp start_date = 4;
+  google.protobuf.Timestamp end_date = 5;
+  killer.common.v1.Money notional_amount = 6;
+  string currency_pair = 7; // 如 "USD/EUR"
+  string status = 8; // "ACTIVE", "SETTLED"
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateHedgingInstrumentRequest {
+  string tenant_id = 1;
+  HedgingInstrumentType instrument_type = 2;
+  google.protobuf.Timestamp start_date = 3;
+  google.protobuf.Timestamp end_date = 4;
+  killer.common.v1.Money notional_amount = 5;
+  string currency_pair = 6;
+  string created_by = 100;
+}
+message CreateHedgingInstrumentResponse {
+  HedgingInstrument hedging_instrument = 1;
+}
+message ValueHedgingInstrumentRequest {
+  string tenant_id = 1;
+  string hedging_instrument_id = 2;
+  google.protobuf.Timestamp valuation_date = 3;
+  string updated_by = 100;
+}
+message ValueHedgingInstrumentResponse {
+  HedgingInstrument hedging_instrument = 1;
+  killer.common.v1.Money fair_value = 2;
+  AccountingDocument valuation_document = 3;
+}
+// ============================================================================
+// Financial Closing（财务结账）
+// ============================================================================
+message RunPeriodEndClosingRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  int32 fiscal_year = 3;
+  int32 period = 4;
+  bool include_depreciation = 5;
+  bool include_settlement = 6;
+  string executed_by = 100;
+}
+message RunPeriodEndClosingResponse {
+  repeated AccountingDocument closing_documents = 1;
+  string status = 2; // 结账状态
+}
+message GenerateFinancialStatementsRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  int32 fiscal_year = 3;
+  string statement_type = 4; // "BALANCE_SHEET", "INCOME_STATEMENT"
+  string ledger_code = 5;
+}
+message FinancialStatement {
+  string type = 1;
+  repeated StatementLine lines = 2;
+}
+message StatementLine {
+  string account = 1;
+  killer.common.v1.Money amount = 2;
+  string description = 3;
+}
+message GenerateFinancialStatementsResponse {
+  FinancialStatement statement = 1;
+}
+message CreateConsolidationEntryRequest {
+  string tenant_id = 1;
+  string group_id = 2;
+  repeated DocumentLineItemInput lines = 3;
+  string created_by = 100;
+}
+message CreateConsolidationEntryResponse {
+  AccountingDocument entry = 1;
+}
+// ============================================================================
+// Group Reporting（集团报告）
+// ============================================================================
+message ConsolidationUnit {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 合并单元代码
+  string name = 4;
+  string company_code = 5;
+  string currency = 6;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateConsolidationUnitRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string company_code = 4;
+  string currency = 5;
+  string created_by = 100;
+}
+message CreateConsolidationUnitResponse {
+  ConsolidationUnit consolidation_unit = 1;
+}
+message RunConsolidationRequest {
+  string tenant_id = 1;
+  string group_id = 2;
+  int32 fiscal_year = 3;
+  int32 period = 4;
+  string executed_by = 100;
+}
+message RunConsolidationResponse {
+  repeated AccountingDocument elimination_documents = 1;
+  string status = 2;
+}
+message GetConsolidatedReportRequest {
+  string tenant_id = 1;
+  string group_id = 2;
+  int32 fiscal_year = 3;
+  string report_type = 4; // "CONSOLIDATED_BALANCE_SHEET"
+}
+message GetConsolidatedReportResponse {
+  FinancialStatement consolidated_statement = 1;
+}
+// ============================================================================
+// 新增: Budget（预算）
+// ============================================================================
+enum BudgetObjectType {
+  BUDGET_OBJECT_TYPE_UNSPECIFIED = 0;
+  BUDGET_OBJECT_TYPE_COST_CENTER = 1;
+  BUDGET_OBJECT_TYPE_PROFIT_CENTER = 2;
+  BUDGET_OBJECT_TYPE_INTERNAL_ORDER = 3;
+}
+message Budget {
+  string id = 1;
+  string tenant_id = 2;
+  int32 fiscal_year = 3;
+  string version = 4; // 预算版本，如 "000" 主预算
+  BudgetObjectType object_type = 5;
+  string object_id = 6; // 成本中心ID等
+  repeated BudgetItem items = 7;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version_field = 101; // renamed to avoid conflict
+}
+message BudgetItem {
+  string gl_account = 1;
+  killer.common.v1.Money overall_amount = 2; // 年度总额
+  repeated killer.common.v1.Money periodic_amounts = 3; // 12个期间金额
+}
+message CreateBudgetRequest {
+  string tenant_id = 1;
+  int32 fiscal_year = 2;
+  string version = 3;
+  BudgetObjectType object_type = 4;
+  string object_id = 5;
+  repeated BudgetItem items = 6;
+  string created_by = 100;
+}
+message CreateBudgetResponse {
+  Budget budget = 1;
+}
+message UpdateBudgetRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  Budget budget = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateBudgetResponse {
+  Budget budget = 1;
+}
+message GetBudgetRequest {
+  string tenant_id = 1;
+  string id = 2;
+}
+message GetBudgetResponse {
+  Budget budget = 1;
+}
+message ListBudgetsRequest {
+  string tenant_id = 1;
+  int32 fiscal_year = 2;
+  BudgetObjectType object_type = 3;
+  string object_id = 4;
+  killer.common.v1.PageRequest pagination = 5;
+}
+message ListBudgetsResponse {
+  repeated Budget budgets = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+message CheckBudgetAvailabilityRequest {
+  string tenant_id = 1;
+  BudgetObjectType object_type = 2;
+  string object_id = 3;
+  string gl_account = 4;
+  killer.common.v1.Money amount = 5;
+  int32 period = 6;
+}
+message CheckBudgetAvailabilityResponse {
+  bool available = 1;
+  killer.common.v1.Money remaining_budget = 2;
+}
+// ============================================================================
+// 新增: Material（物料主数据）
+// ============================================================================
+enum MaterialType {
+  MATERIAL_TYPE_UNSPECIFIED = 0;
+  MATERIAL_TYPE_RAW = 1; // 原材料
+  MATERIAL_TYPE_SEMI_FINISHED = 2; // 半成品
+  MATERIAL_TYPE_FINISHED = 3; // 成品
+  MATERIAL_TYPE_TRADING = 4; // 贸易品
+}
+enum PriceControl {
+  PRICE_CONTROL_UNSPECIFIED = 0;
+  PRICE_CONTROL_STANDARD = 1; // 标准价
+  PRICE_CONTROL_MOVING_AVERAGE = 2; // 移动平均价
+}
+message Material {
+  string id = 1;
+  string tenant_id = 2;
+  string material_number = 3; // 物料号
+  string description = 4;
+  MaterialType material_type = 5;
+  string base_unit = 6; // 基本单位
+  string material_group = 7;
+  string valuation_class = 8; // 评估类
+  PriceControl price_control = 9;
+  killer.common.v1.Money standard_price = 10;
+  killer.common.v1.Money moving_average_price = 11;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateMaterialRequest {
+  string tenant_id = 1;
+  string material_number = 2;
+  string description = 3;
+  MaterialType material_type = 4;
+  string base_unit = 5;
+  string material_group = 6;
+  string valuation_class = 7;
+  PriceControl price_control = 8;
+  killer.common.v1.Money standard_price = 9;
+  string created_by = 100;
+}
+message CreateMaterialResponse {
+  Material material = 1;
+}
+message UpdateMaterialRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  Material material = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateMaterialResponse {
+  Material material = 1;
+}
+message GetMaterialRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string material_number = 3;
+  }
+}
+message GetMaterialResponse {
+  Material material = 1;
+}
+message ListMaterialsRequest {
+  string tenant_id = 1;
+  MaterialType material_type = 2;
+  string material_group = 3;
+  killer.common.v1.PageRequest pagination = 4;
+}
+message ListMaterialsResponse {
+  repeated Material materials = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+// ============================================================================
+// 新增: Inventory Accounting（库存会计）
+// ============================================================================
+enum MovementType {
+  MOVEMENT_TYPE_UNSPECIFIED = 0;
+  MOVEMENT_TYPE_GOODS_RECEIPT = 1; // 101 收货
+  MOVEMENT_TYPE_GOODS_ISSUE = 2; // 201 发货
+  MOVEMENT_TYPE_TRANSFER = 3; // 301 转移
+}
+message InventoryMovement {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3;
+  string plant = 4; // 工厂
+  string storage_location = 5; // 存储地点
+  MovementType movement_type = 6;
+  double quantity = 7;
+  google.protobuf.Timestamp movement_date = 8;
+  killer.common.v1.Money value = 9;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message PostInventoryMovementRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant = 3;
+  string storage_location = 4;
+  MovementType movement_type = 5;
+  double quantity = 6;
+  google.protobuf.Timestamp movement_date = 7;
+  string posted_by = 100;
+}
+message PostInventoryMovementResponse {
+  InventoryMovement movement = 1;
+  AccountingDocument document = 2;
+}
+message GetInventoryBalanceRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant = 3;
+  string storage_location = 4;
+  google.protobuf.Timestamp as_of_date = 5;
+}
+message InventoryBalance {
+  double quantity = 1;
+  killer.common.v1.Money value = 2;
+}
+message GetInventoryBalanceResponse {
+  InventoryBalance balance = 1;
+}
+message ValueInventoryRequest {
+  string tenant_id = 1;
+  string plant = 2;
+  google.protobuf.Timestamp valuation_date = 3;
+  string executed_by = 100;
+}
+message ValueInventoryResponse {
+  repeated AccountingDocument valuation_documents = 1;
+}
+// ============================================================================
+// 新增: Special GL Indicator（特殊总账标识）
+// ============================================================================
+message SpecialGLIndicator {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 如 "A" for Down Payment
+  string description = 4;
+  string target_gl_account = 5; // 特殊科目
+  bool posting_key_required = 6;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateSpecialGLIndicatorRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string description = 3;
+  string target_gl_account = 4;
+  bool posting_key_required = 5;
+  string created_by = 100;
+}
+message CreateSpecialGLIndicatorResponse {
+  SpecialGLIndicator special_gl_indicator = 1;
+}
+message GetSpecialGLIndicatorRequest {
+  string tenant_id = 1;
+  string code = 2;
+}
+message GetSpecialGLIndicatorResponse {
+  SpecialGLIndicator special_gl_indicator = 1;
+}
+message ListSpecialGLIndicatorsRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+}
+message ListSpecialGLIndicatorsResponse {
+  repeated SpecialGLIndicator special_gl_indicators = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+message PostSpecialGLDocumentRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  string document_type = 3;
+  string special_gl_indicator = 4;
+  repeated DocumentLineItemInput line_items = 5;
+  string posted_by = 100;
+}
+message PostSpecialGLDocumentResponse {
+  AccountingDocument document = 1;
+}
+// ============================================================================
+// 新增: Number Range（编号范围）
+// ============================================================================
+message NumberRange {
+  string id = 1;
+  string tenant_id = 2;
+  string object = 3; // 如 "FI_DOCUMENT"
+  string company_code = 4; // 可为空，表示全局
+  string document_type = 5; // 如 "SA"
+  int32 fiscal_year = 6;
+  string from_number = 7;
+  string to_number = 8;
+  string current_number = 9;
+  bool external = 10; // 外部编号
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateNumberRangeRequest {
+  string tenant_id = 1;
+  string object = 2;
+  string company_code = 3;
+  string document_type = 4;
+  int32 fiscal_year = 5;
+  string from_number = 6;
+  string to_number = 7;
+  bool external = 8;
+  string created_by = 100;
+}
+message CreateNumberRangeResponse {
+  NumberRange number_range = 1;
+}
+message UpdateNumberRangeRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  NumberRange number_range = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateNumberRangeResponse {
+  NumberRange number_range = 1;
+}
+message GetNumberRangeRequest {
+  string tenant_id = 1;
+  string id = 2;
+}
+message GetNumberRangeResponse {
+  NumberRange number_range = 1;
+}
+message ListNumberRangesRequest {
+  string tenant_id = 1;
+  string object = 2;
+  killer.common.v1.PageRequest pagination = 3;
+}
+message ListNumberRangesResponse {
+  repeated NumberRange number_ranges = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+// ============================================================================
+// 新增: Foreign Currency Valuation（外币重估）
+// ============================================================================
+message RunForeignCurrencyValuationRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  google.protobuf.Timestamp valuation_date = 3;
+  string valuation_method = 4; // "LOWEST_VALUE", "STRICT_LOWEST"
+  bool post_documents = 5; // 是否生成凭证
+  string executed_by = 100;
+}
+message RunForeignCurrencyValuationResponse {
+  repeated AccountingDocument valuation_documents = 1;
+  killer.common.v1.Money total_adjustment = 2;
+}
+// ============================================================================
+// 新增: Balance Carry Forward（余额结转）
+// ============================================================================
+message RunBalanceCarryForwardRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  int32 from_fiscal_year = 3;
+  string executed_by = 100;
+}
+message RunBalanceCarryForwardResponse {
+  repeated AccountingDocument carry_forward_documents = 1;
+  string status = 2;
+}
+// ============================================================================
+// 新增: Financial Statement Version（财务报表版本）
+// ============================================================================
+message FinancialStatementVersion {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 报表版本代码
+  string name = 4;
+  string description = 5;
+  repeated FSVItem items = 6; // 报表项目
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message FSVItem {
+  string item_id = 1;
+  string parent_item_id = 2;
+  string gl_account_from = 3;
+  string gl_account_to = 4;
+  string description = 5;
+  bool is_header = 6;
+}
+message CreateFinancialStatementVersionRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  repeated FSVItem items = 5;
+  string created_by = 100;
+}
+message CreateFinancialStatementVersionResponse {
+  FinancialStatementVersion fsv = 1;
+}
+message GetFinancialStatementVersionRequest {
+  string tenant_id = 1;
+  string code = 2;
+}
+message GetFinancialStatementVersionResponse {
+  FinancialStatementVersion fsv = 1;
+}
+message ListFinancialStatementVersionsRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+}
+message ListFinancialStatementVersionsResponse {
+  repeated FinancialStatementVersion fsvs = 1;
+  killer.common.v1.PageResponse pagination = 2;
 }
 
-message PlaceholderResponse {
-  string message = 1;
+// ============================================================================
+// 新增: Chart of Accounts Assignment（科目表分配）
+// ============================================================================
+enum ChartOfAccountsType {
+  CHART_OF_ACCOUNTS_TYPE_UNSPECIFIED = 0;
+  CHART_OF_ACCOUNTS_TYPE_OPERATING = 1; // 运营科目表
+  CHART_OF_ACCOUNTS_TYPE_GROUP = 2;     // 集团科目表
+  CHART_OF_ACCOUNTS_TYPE_COUNTRY = 3;   // 国家科目表
+}
+message CompanyCodeChartAssignment {
+  string id = 1;
+  string tenant_id = 2;
+  string company_code_id = 3;
+  ChartOfAccountsType assignment_type = 4;
+  string chart_of_accounts_id = 5;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message AssignChartsOfAccountsToCompanyCodeRequest {
+  string tenant_id = 1;
+  string company_code_id = 2;
+  repeated CompanyCodeChartAssignment assignments = 3;
+  string updated_by = 100;
+}
+message AssignChartsOfAccountsToCompanyCodeResponse {
+  CompanyCode company_code = 1;
+  repeated CompanyCodeChartAssignment assignments = 2;
+}
+// ============================================================================
+// 新增: Field Status Variant & Group（字段状态变式与组）
+// ============================================================================
+message FieldStatusVariant {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3;
+  string name = 4;
+  string description = 5;
+  repeated FieldStatusGroup groups = 6;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message FieldStatusGroup {
+  string group_id = 1;
+  string name = 2;
+  repeated FieldStatusRule rules = 3;
+}
+enum FieldStatus {
+  FIELD_STATUS_UNSPECIFIED = 0;
+  FIELD_STATUS_SUPPRESSED = 1; // 隐藏
+  FIELD_STATUS_REQUIRED = 2;   // 必输
+  FIELD_STATUS_OPTIONAL = 3;   // 可选
+  FIELD_STATUS_DISPLAY = 4;    // 只显示
+}
+message FieldStatusRule {
+  string field_name = 1; // 如 "cost_center", "profit_center", "tax_code"
+  FieldStatus status = 2;
+}
+message CreateFieldStatusVariantRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  repeated FieldStatusGroup groups = 5;
+  string created_by = 100;
+}
+message CreateFieldStatusVariantResponse {
+  FieldStatusVariant variant = 1;
+}
+message UpdateFieldStatusVariantRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  FieldStatusVariant variant = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+message UpdateFieldStatusVariantResponse {
+  FieldStatusVariant variant = 1;
+}
+message GetFieldStatusVariantRequest {
+  string tenant_id = 1;
+  string code = 2;
+}
+message GetFieldStatusVariantResponse {
+  FieldStatusVariant variant = 1;
+}
+message ListFieldStatusVariantsRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+}
+message ListFieldStatusVariantsResponse {
+  repeated FieldStatusVariant variants = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+// ============================================================================
+// 新增: Functional Area（功能范围）
+// ============================================================================
+message FunctionalArea {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 如 "0100" 销售
+  string name = 4;
+  string description = 5;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateFunctionalAreaRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  string created_by = 100;
+}
+message CreateFunctionalAreaResponse {
+  FunctionalArea functional_area = 1;
+}
+message GetFunctionalAreaRequest {
+  string tenant_id = 1;
+  string code = 2;
+}
+message GetFunctionalAreaResponse {
+  FunctionalArea functional_area = 1;
+}
+message ListFunctionalAreasRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+}
+message ListFunctionalAreasResponse {
+  repeated FunctionalArea functional_areas = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+// ============================================================================
+// 新增: Business Area（业务范围）
+// ============================================================================
+message BusinessArea {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3;
+  string name = 4;
+  string description = 5;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+message CreateBusinessAreaRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  string created_by = 100;
+}
+message CreateBusinessAreaResponse {
+  BusinessArea business_area = 1;
+}
+message GetBusinessAreaRequest {
+  string tenant_id = 1;
+  string code = 2;
+}
+message GetBusinessAreaResponse {
+  BusinessArea business_area = 1;
+}
+message ListBusinessAreasRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+}
+message ListBusinessAreasResponse {
+  repeated BusinessArea business_areas = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+// ============================================================================
+// 新增: Bad Debt Provision（坏账准备计提）
+// ============================================================================
+message RunBadDebtProvisionRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  google.protobuf.Timestamp valuation_date = 3;
+  string method = 4; // "PERCENTAGE", "FLAT_RATE", "INDIVIDUAL"
+  string executed_by = 100;
+}
+message RunBadDebtProvisionResponse {
+  repeated AccountingDocument provision_documents = 1;
+  killer.common.v1.Money total_provision_amount = 2;
+}
+// ============================================================================
+// 新增: Reconciliation Statement（对账单生成）
+// ============================================================================
+message GenerateReconciliationStatementRequest {
+  string tenant_id = 1;
+  string business_partner_id = 2;
+  string type = 3; // "CUSTOMER" or "VENDOR"
+  google.protobuf.Timestamp as_of_date = 4;
+}
+message ReconciliationStatement {
+  string business_partner_id = 1;
+  string business_partner_name = 2;
+  repeated ReconciliationLine lines = 3;
+  killer.common.v1.Money balance = 4;
+}
+message ReconciliationLine {
+  string document_id = 1;
+  google.protobuf.Timestamp document_date = 2;
+  killer.common.v1.Money amount = 3;
+  killer.common.v1.Money cleared_amount = 4;
+  killer.common.v1.Money open_amount = 5;
+  google.protobuf.Timestamp due_date = 6;
+}
+message GenerateReconciliationStatementResponse {
+  ReconciliationStatement statement = 1;
+}
+// ============================================================================
+// 新增: Advanced Clearing（高级清账）
+// ============================================================================
+enum ClearingType {
+  CLEARING_TYPE_UNSPECIFIED = 0;
+  CLEARING_TYPE_FULL = 1;           // 完全清账
+  CLEARING_TYPE_PARTIAL = 2;        // 部分支付
+  CLEARING_TYPE_RESIDUAL = 3;       // 残差过账
+}
+message ClearDocumentsAdvancedRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  string gl_account = 3;
+  repeated ClearingItem items = 4;
+  google.protobuf.Timestamp clearing_date = 5;
+  string cleared_by = 100;
+}
+message ClearingItem {
+  string document_id = 1;
+  killer.common.v1.Money assigned_amount = 2; // 分配金额（部分支付时）
+  ClearingType clearing_type = 3;
+  string residual_gl_account = 4; // 残差过账科目
+}
+message ClearDocumentsAdvancedResponse {
+  int32 cleared_count = 1;
+  repeated AccountingDocument clearing_documents = 2;
+}
+message ResetClearingRequest {
+  string tenant_id = 1;
+  repeated string document_ids = 2;
+  string reset_by = 100;
+}
+message ResetClearingResponse {
+  int32 reset_count = 1;
+}
+// ============================================================================
+// 新增: Advanced Reversal（高级冲销）
+// ============================================================================
+enum ReversalType {
+  REVERSAL_TYPE_UNSPECIFIED = 0;
+  REVERSAL_TYPE_FULL = 1;           // 完全冲销
+  REVERSAL_TYPE_PARTIAL = 2;        // 部分冲销
+  REVERSAL_TYPE_WITH_REFERENCE = 3; // 带参考冲销
+}
+message ReverseDocumentAdvancedRequest {
+  string tenant_id = 1;
+  string document_id = 2;
+  ReversalType reversal_type = 3;
+  repeated DocumentLineItemInput reversal_lines = 4; // 部分冲销时指定行
+  string reversal_reason = 5;
+  google.protobuf.Timestamp reversal_date = 6;
+  string reversed_by = 100;
+}
+message ReverseDocumentAdvancedResponse {
+  AccountingDocument original_document = 1;
+  AccountingDocument reversal_document = 2;
 }

@@ -1,8 +1,15 @@
+//! 财务服务配置
+//!
+//! 从环境变量加载服务配置参数
+
 use serde::Deserialize;
 
+/// 服务配置
 #[derive(Debug, Deserialize, Clone)]
 pub struct Settings {
+    /// PostgreSQL 数据库连接字符串
     pub database_url: String,
+    /// Kafka 代理地址列表
     pub kafka_brokers: String,
 }
 

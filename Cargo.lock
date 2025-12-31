@@ -1191,6 +1191,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "api-contracts",
+ "async-trait",
  "auth",
  "axum",
  "batch-framework",
@@ -1210,6 +1211,8 @@ dependencies = [
  "rdkafka",
  "redis",
  "rules-engine",
+ "rust_decimal",
+ "rust_decimal_macros",
  "serde",
  "serde_json",
  "sqlx",
