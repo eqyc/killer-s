@@ -73,9 +73,8 @@ async fn main() -> anyhow::Result<()> {
     let http_addr = SocketAddr::from(([0, 0, 0, 0], 8083));
     let app = Router::new()
         .route("/", get(root))
-        .route("/health", get(health_check))
         .route("/ready", get(readiness_check))
-        .merge(obs_router);
+        .merge(obs_router);  // obs_router 已包含 /health 和 /metrics
 
     // gRPC 服务器（Tonic）- 用于业务操作
     let grpc_config = GrpcServerConfig {
@@ -156,15 +155,6 @@ fn mask_password(url: &str) -> String {
 /// 根端点
 async fn root() -> &'static str {
     "Sales Service Ready"
-}
-
-/// 健康检查端点
-async fn health_check() -> Json<serde_json::Value> {
-    Json(json!({
-        "status": "healthy",
-        "service": "sales-service",
-        "version": env!("CARGO_PKG_VERSION")
-    }))
 }
 
 /// 就绪检查端点

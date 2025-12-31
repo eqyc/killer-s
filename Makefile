@@ -124,10 +124,48 @@ clean-rust: ## 清理 Rust 构建产物
 
 .PHONY: db-migrate db-shell db-backup db-restore db-reset
 
-db-migrate: ## 运行数据库迁移
-	@echo "$(YELLOW)运行数据库迁移...$(NC)"
-	@cargo run --bin data-migration
-	@echo "$(GREEN)✓ 迁移完成$(NC)"
+# 服务名到数据库名的映射 (服务名 -> erp_模块名)
+# 用法: make db-migrate SERVICE=sales-service 或 make db-migrate-all
+define get_db_name
+$(shell echo $(1) | sed 's/-service//' | sed 's/^/erp_/')
+endef
+
+db-migrate: ## 运行单个服务的数据库迁移 (用法: make db-migrate SERVICE=sales-service)
+ifndef SERVICE
+	@echo "$(YELLOW)请指定服务名，例如: make db-migrate SERVICE=sales-service$(NC)"
+	@echo "或使用 make db-migrate-all 迁移所有服务"
+	@exit 1
+endif
+	@echo "$(YELLOW)运行 $(SERVICE) 数据库迁移...$(NC)"
+	@DB_NAME=$$(echo $(SERVICE) | sed 's/-service//' | sed 's/^/erp_/'); \
+	cargo run --bin data-migration -- \
+		--database-url "postgresql://postgres:postgres@localhost:5432/$$DB_NAME" \
+		--migrations-dir "services/$(SERVICE)/migrations"
+	@echo "$(GREEN)✓ $(SERVICE) 迁移完成$(NC)"
+
+db-migrate-all: ## 迁移所有服务的数据库
+	@echo "$(YELLOW)迁移所有服务数据库...$(NC)"
+	@for svc_dir in services/*-service; do \
+		svc=$$(basename $$svc_dir); \
+		if [ -d "$$svc_dir/migrations" ] && [ "$$(ls -A $$svc_dir/migrations 2>/dev/null | grep -v .gitkeep)" ]; then \
+			db_name=$$(echo $$svc | sed 's/-service//' | sed 's/^/erp_/'); \
+			echo "$(YELLOW)迁移 $$svc -> $$db_name$(NC)"; \
+			cargo run --bin data-migration -- \
+				--database-url "postgresql://postgres:postgres@localhost:5432/$$db_name" \
+				--migrations-dir "$$svc_dir/migrations" || true; \
+		fi \
+	done
+	@echo "$(GREEN)✓ 所有迁移完成$(NC)"
+
+db-create-all: ## 创建所有服务的数据库
+	@echo "$(YELLOW)创建所有服务数据库...$(NC)"
+	@for svc_dir in services/*-service; do \
+		svc=$$(basename $$svc_dir); \
+		db_name=$$(echo $$svc | sed 's/-service//' | sed 's/^/erp_/'); \
+		echo "创建数据库: $$db_name"; \
+		docker exec -i $$(docker ps -qf "name=postgres") psql -U postgres -c "CREATE DATABASE $$db_name;" 2>/dev/null || true; \
+	done
+	@echo "$(GREEN)✓ 数据库创建完成$(NC)"
 
 db-shell: ## 进入 PostgreSQL Shell
 	@./scripts/docker-manage.sh shell postgres
@@ -237,6 +275,36 @@ run-service: ## 运行指定服务 (使用: make run-service SERVICE=crm-service
 		echo "$(BLUE)启动 $(SERVICE)...$(NC)"; \
 		cargo run --bin $(SERVICE); \
 	fi
+
+run-all-services: ## 启动所有微服务 (后台运行)
+	@echo "$(BLUE)启动所有微服务...$(NC)"
+	@echo "$(YELLOW)注意: 所有服务将在后台运行，日志输出到 logs/ 目录$(NC)"
+	@mkdir -p logs
+	@for svc in api-gateway sales-service mdg-service crm-service hr-service financial-service \
+		materials-service warehouse-service production-service quality-service \
+		scm-service shipping-service project-service maintenance-service \
+		controlling-service treasury-service analytics-service; do \
+		db_name=$$(echo $$svc | sed 's/-service//' | sed 's/^/erp_/' | sed 's/api-gateway/erp_gateway/'); \
+		echo "$(GREEN)启动 $$svc...$(NC)"; \
+		DATABASE_URL="postgresql://postgres:postgres@localhost:5432/$$db_name" \
+		cargo run --bin $$svc > logs/$$svc.log 2>&1 & \
+		echo "$$!" >> .pids; \
+	done
+	@echo "$(GREEN)✓ 所有服务已启动$(NC)"
+	@echo "$(YELLOW)查看日志: tail -f logs/<service-name>.log$(NC)"
+	@echo "$(YELLOW)停止所有: make stop-all-services$(NC)"
+
+stop-all-services: ## 停止所有微服务
+	@echo "$(YELLOW)停止所有微服务...$(NC)"
+	@if [ -f .pids ]; then \
+		while read pid; do \
+			kill $$pid 2>/dev/null || true; \
+		done < .pids; \
+		rm -f .pids; \
+	fi
+	@pkill -f "target/debug/.*-service" 2>/dev/null || true
+	@pkill -f "target/debug/api-gateway" 2>/dev/null || true
+	@echo "$(GREEN)✓ 所有服务已停止$(NC)"
 
 list-services: ## 列出所有可用服务
 	@echo "$(BLUE)━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━$(NC)"
