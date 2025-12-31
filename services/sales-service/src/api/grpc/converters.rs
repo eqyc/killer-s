@@ -11,7 +11,8 @@ use uuid::Uuid;
 use api_contracts::generated::killer_sales_v1 as proto;
 use api_contracts::generated::killer_common_v1 as common_proto;
 
-use crate::domain::aggregates::{SalesOrder, SalesOrderStatus, SalesOrderType};
+use crate::domain::aggregates::{CreditCheckResult, CreditCheckStatus, SalesOrder, SalesOrderStatus, SalesOrderType};
+use crate::domain::aggregates::{Quotation, QuotationStatus, QuotationItem};
 use crate::domain::entities::{ItemStatus, SalesOrderItem};
 use crate::domain::value_objects::{
     Money, OrderPartner, PartnerFunction, PricingSummary, Quantity,
@@ -373,4 +374,99 @@ pub fn create_request_to_command(
         notes: None,
         created_by: user_id.to_string(),
     })
+}
+
+// ============================================================================
+// CreditCheckResult 转换
+// ============================================================================
+
+/// 将领域 CreditCheckResult 转换为 Proto CreditCheckResult
+pub fn credit_check_to_proto(result: &CreditCheckResult) -> proto::CreditCheckResult {
+    let status = match result.status {
+        CreditCheckStatus::NotChecked => proto::CreditCheckStatus::NotChecked,
+        CreditCheckStatus::Passed => proto::CreditCheckStatus::Passed,
+        CreditCheckStatus::Blocked => proto::CreditCheckStatus::Blocked,
+        CreditCheckStatus::ManuallyReleased => proto::CreditCheckStatus::ManuallyReleased,
+    };
+
+    proto::CreditCheckResult {
+        status: status as i32,
+        credit_limit: result.credit_limit.as_ref().map(money_to_proto),
+        credit_exposure: result.credit_exposure.as_ref().map(money_to_proto),
+        available_credit: result.available_credit.as_ref().map(money_to_proto),
+        checked_at: result.checked_at.map(datetime_to_timestamp),
+        checked_by: result.checked_by.clone().unwrap_or_default(),
+        release_reason: result.release_reason.clone().unwrap_or_default(),
+    }
+}
+
+// ============================================================================
+// Quotation 转换
+// ============================================================================
+
+/// 将领域 QuotationStatus 转换为 Proto QuotationStatus
+fn quotation_status_to_proto(status: QuotationStatus) -> proto::QuotationStatus {
+    match status {
+        QuotationStatus::Draft => proto::QuotationStatus::Draft,
+        QuotationStatus::Sent => proto::QuotationStatus::Sent,
+        QuotationStatus::Accepted => proto::QuotationStatus::Accepted,
+        QuotationStatus::Rejected => proto::QuotationStatus::Rejected,
+        QuotationStatus::Expired => proto::QuotationStatus::Expired,
+        QuotationStatus::Converted => proto::QuotationStatus::Converted,
+    }
+}
+
+/// 将 Proto QuotationStatus 转换为领域 QuotationStatus
+pub fn proto_to_quotation_status(status: proto::QuotationStatus) -> QuotationStatus {
+    match status {
+        proto::QuotationStatus::Unspecified | proto::QuotationStatus::Draft => QuotationStatus::Draft,
+        proto::QuotationStatus::Sent => QuotationStatus::Sent,
+        proto::QuotationStatus::Accepted => QuotationStatus::Accepted,
+        proto::QuotationStatus::Rejected => QuotationStatus::Rejected,
+        proto::QuotationStatus::Expired => QuotationStatus::Expired,
+        proto::QuotationStatus::Converted => QuotationStatus::Converted,
+    }
+}
+
+/// 将领域 QuotationItem 转换为 Proto QuotationItem
+fn quotation_item_to_proto(item: &QuotationItem) -> proto::QuotationItem {
+    proto::QuotationItem {
+        id: item.id.to_string(),
+        item_number: item.item_number,
+        material_id: item.material_id.to_string(),
+        material_number: item.material_number.clone(),
+        material_description: item.material_description.clone(),
+        quantity: Some(quantity_to_proto(&item.quantity)),
+        pricing: Some(item_pricing_to_proto(&item.pricing)),
+        delivery_date: item.delivery_date.map(datetime_to_timestamp),
+    }
+}
+
+/// 将领域 Quotation 转换为 Proto Quotation
+pub fn quotation_to_proto(quotation: &Quotation) -> proto::Quotation {
+    proto::Quotation {
+        id: quotation.id().to_string(),
+        quotation_number: quotation.quotation_number().to_string(),
+        status: quotation_status_to_proto(quotation.status()) as i32,
+        tenant_id: quotation.tenant_id().to_string(),
+        sales_organization: quotation.sales_organization().to_string(),
+        distribution_channel: quotation.distribution_channel().to_string(),
+        division: quotation.division().to_string(),
+        sold_to_party: quotation.sold_to_party().map(partner_to_proto),
+        ship_to_party: quotation.ship_to_party().map(partner_to_proto),
+        valid_from: Some(datetime_to_timestamp(quotation.valid_from())),
+        valid_to: Some(datetime_to_timestamp(quotation.valid_to())),
+        items: quotation.items().iter().map(quotation_item_to_proto).collect(),
+        pricing: Some(pricing_summary_to_proto(quotation.pricing())),
+        currency_code: quotation.currency_code().to_string(),
+        inquiry_id: quotation.inquiry_id().unwrap_or_default().to_string(),
+        customer_reference: quotation.customer_reference().unwrap_or_default().to_string(),
+        audit: Some(common_proto::AuditInfo {
+            created_at: Some(datetime_to_timestamp(quotation.created_at())),
+            created_by: quotation.created_by().to_string(),
+            updated_at: Some(datetime_to_timestamp(quotation.updated_at())),
+            updated_by: quotation.updated_by().to_string(),
+        }),
+        version: quotation.version(),
+    }
 }

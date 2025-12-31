@@ -9,7 +9,10 @@
 //!
 //! 本模块包含以下聚合根：
 //! - `SalesOrder` - 销售订单聚合根
+//! - `Quotation` - 报价单聚合根
 
 mod sales_order;
+mod quotation;
 
 pub use sales_order::*;
+pub use quotation::*;

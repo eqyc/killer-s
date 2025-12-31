@@ -15,7 +15,10 @@ use tracing::info;
 
 use api_contracts::generated::killer_sales_v1_tonic::sales_service_server::SalesServiceServer;
 
-use crate::domain::repositories::{OrderNumberGenerator, SalesOrderRepository};
+use crate::domain::repositories::{
+    OrderNumberGenerator, SalesOrderRepository,
+    QuotationRepository, QuotationNumberGenerator,
+};
 
 /// gRPC 服务器配置
 pub struct GrpcServerConfig {
@@ -37,12 +40,21 @@ impl Default for GrpcServerConfig {
 /// * `config` - 服务器配置
 /// * `repository` - 销售订单仓储
 /// * `order_number_generator` - 订单编号生成器
+/// * `quotation_repository` - 报价单仓储
+/// * `quotation_number_generator` - 报价单编号生成器
 pub async fn serve(
     config: GrpcServerConfig,
     repository: Arc<dyn SalesOrderRepository>,
     order_number_generator: Arc<dyn OrderNumberGenerator>,
+    quotation_repository: Arc<dyn QuotationRepository>,
+    quotation_number_generator: Arc<dyn QuotationNumberGenerator>,
 ) -> Result<(), tonic::transport::Error> {
-    let service = SalesServiceImpl::new(repository, order_number_generator);
+    let service = SalesServiceImpl::new(
+        repository,
+        order_number_generator,
+        quotation_repository,
+        quotation_number_generator,
+    );
 
     info!("Sales gRPC 服务器启动于: {}", config.addr);
 

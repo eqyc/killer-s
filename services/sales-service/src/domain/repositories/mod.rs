@@ -293,3 +293,6 @@ pub trait OrderNumberGenerator: Send + Sync {
     /// 为指定租户生成下一个订单编号
     async fn generate(&self, tenant_id: &str) -> Result<OrderNumber, RepositoryError>;
 }
+
+mod quotation_repository;
+pub use quotation_repository::*;

@@ -27,6 +27,9 @@ use sales_service::config::settings::Settings;
 use sales_service::infrastructure::persistence::postgres::{
     create_pool, run_migrations, PostgresSalesOrderRepository, PostgresOrderNumberGenerator,
 };
+use sales_service::infrastructure::persistence::memory::{
+    InMemoryQuotationRepository, InMemoryQuotationNumberGenerator,
+};
 
 /// 服务入口点
 ///
@@ -58,6 +61,12 @@ async fn main() -> anyhow::Result<()> {
     let order_number_generator: Arc<dyn sales_service::domain::repositories::OrderNumberGenerator> =
         Arc::new(PostgresOrderNumberGenerator::new(pool.clone()));
 
+    // 报价单仓储（使用内存实现，生产环境应使用 PostgreSQL）
+    let quotation_repository: Arc<dyn sales_service::domain::repositories::QuotationRepository> =
+        Arc::new(InMemoryQuotationRepository::new());
+    let quotation_number_generator: Arc<dyn sales_service::domain::repositories::QuotationNumberGenerator> =
+        Arc::new(InMemoryQuotationNumberGenerator::new());
+
     info!("仓储实例已创建");
 
     // HTTP 服务器（Axum）- 用于健康检查和 REST API
@@ -83,7 +92,13 @@ async fn main() -> anyhow::Result<()> {
 
     let grpc_server = tokio::spawn(async move {
         info!("gRPC 服务器监听: {}", grpc_config.addr);
-        grpc::serve(grpc_config, so_repository, order_number_generator).await?;
+        grpc::serve(
+            grpc_config,
+            so_repository,
+            order_number_generator,
+            quotation_repository,
+            quotation_number_generator,
+        ).await?;
         Ok::<_, anyhow::Error>(())
     });
 
