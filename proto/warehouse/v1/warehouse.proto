@@ -1,10 +1,1610 @@
 syntax = "proto3";
+
 package killer.warehouse.v1;
 
-message PlaceholderRequest {
-  string id = 1;
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/field_mask.proto";
+import "common/v1/common.proto";
+import "materials/v1/materials.proto";
+import "financial/v1/financial.proto";
+
+// ============================================================================
+// Warehouse Service - 仓库管理服务
+// ============================================================================
+
+service WarehouseService {
+
+// ==================== Warehouse Structure（仓库结构）====================
+rpc CreateWarehouse(CreateWarehouseRequest) returns (CreateWarehouseResponse);
+rpc GetWarehouse(GetWarehouseRequest) returns (GetWarehouseResponse);
+rpc ListWarehouses(ListWarehousesRequest) returns (ListWarehousesResponse);
+
+rpc CreateStorageType(CreateStorageTypeRequest) returns (CreateStorageTypeResponse);
+rpc GetStorageType(GetStorageTypeRequest) returns (GetStorageTypeResponse);
+rpc ListStorageTypes(ListStorageTypesRequest) returns (ListStorageTypesResponse);
+
+rpc CreateStorageSection(CreateStorageSectionRequest) returns (CreateStorageSectionResponse);
+rpc GetStorageSection(GetStorageSectionRequest) returns (GetStorageSectionResponse);
+rpc ListStorageSections(ListStorageSectionsRequest) returns (ListStorageSectionsResponse);
+
+rpc CreateStorageBin(CreateStorageBinRequest) returns (CreateStorageBinResponse);
+rpc GetStorageBin(GetStorageBinRequest) returns (GetStorageBinResponse);
+rpc ListStorageBins(ListStorageBinsRequest) returns (ListStorageBinsResponse);
+
+// ==================== Handling Unit Management（处理单元管理）====================
+rpc CreateHandlingUnit(CreateHandlingUnitRequest) returns (CreateHandlingUnitResponse);
+rpc PackHandlingUnit(PackHandlingUnitRequest) returns (PackHandlingUnitResponse);
+rpc UnpackHandlingUnit(UnpackHandlingUnitRequest) returns (UnpackHandlingUnitResponse);
+rpc GetHandlingUnit(GetHandlingUnitRequest) returns (GetHandlingUnitResponse);
+rpc ListHandlingUnits(ListHandlingUnitsRequest) returns (ListHandlingUnitsResponse);
+
+// ==================== Inbound Delivery（入库交货）====================
+rpc CreateInboundDelivery(CreateInboundDeliveryRequest) returns (CreateInboundDeliveryResponse);
+rpc ConfirmInboundDelivery(ConfirmInboundDeliveryRequest) returns (ConfirmInboundDeliveryResponse);
+rpc PutawayStock(PutawayStockRequest) returns (PutawayStockResponse);
+rpc GetInboundDelivery(GetInboundDeliveryRequest) returns (GetInboundDeliveryResponse);
+rpc ListInboundDeliveries(ListInboundDeliveriesRequest) returns (ListInboundDeliveriesResponse);
+
+// ==================== Outbound Delivery（出库交货）====================
+rpc CreateOutboundDelivery(CreateOutboundDeliveryRequest) returns (CreateOutboundDeliveryResponse);
+rpc PickStock(PickStockRequest) returns (PickStockResponse);
+rpc PackOutboundDelivery(PackOutboundDeliveryRequest) returns (PackOutboundDeliveryResponse);
+rpc PostGoodsIssueOutbound(PostGoodsIssueOutboundRequest) returns (PostGoodsIssueOutboundResponse);
+rpc GetOutboundDelivery(GetOutboundDeliveryRequest) returns (GetOutboundDeliveryResponse);
+rpc ListOutboundDeliveries(ListOutboundDeliveriesRequest) returns (ListOutboundDeliveriesResponse);
+
+// ==================== Warehouse Task & Order（仓库任务 & 订单）====================
+rpc CreateWarehouseOrder(CreateWarehouseOrderRequest) returns (CreateWarehouseOrderResponse);
+rpc ConfirmWarehouseTask(ConfirmWarehouseTaskRequest) returns (ConfirmWarehouseTaskResponse);
+rpc GetWarehouseOrder(GetWarehouseOrderRequest) returns (GetWarehouseOrderResponse);
+rpc ListWarehouseOrders(ListWarehouseOrdersRequest) returns (ListWarehouseOrdersResponse);
+
+// ==================== Inventory Management（库存管理）====================
+rpc GetStockOverview(GetStockOverviewRequest) returns (GetStockOverviewResponse);
+rpc AdjustStock(AdjustStockRequest) returns (AdjustStockResponse);
+rpc TransferStock(TransferStockRequest) returns (TransferStockResponse);
+
+// ==================== Physical Inventory（物理库存）====================
+rpc CreatePhysicalInventory(CreatePhysicalInventoryRequest) returns (CreatePhysicalInventoryResponse);
+rpc CountPhysicalInventory(CountPhysicalInventoryRequest) returns (CountPhysicalInventoryResponse);
+rpc PostPhysicalInventoryDifferences(PostPhysicalInventoryDifferencesRequest) returns (PostPhysicalInventoryDifferencesResponse);
+rpc GetPhysicalInventory(GetPhysicalInventoryRequest) returns (GetPhysicalInventoryResponse);
+
+// ==================== Resource Management（资源管理）====================
+rpc CreateResource(CreateResourceRequest) returns (CreateResourceResponse);
+rpc GetResource(GetResourceRequest) returns (GetResourceResponse);
+rpc ListResources(ListResourcesRequest) returns (ListResourcesResponse);
+
+// ==================== Wave Management（波次管理）====================
+rpc CreateWave(CreateWaveRequest) returns (CreateWaveResponse);
+rpc ReleaseWave(ReleaseWaveRequest) returns (ReleaseWaveResponse);
+rpc GetWave(GetWaveRequest) returns (GetWaveResponse);
+rpc ListWaves(ListWavesRequest) returns (ListWavesResponse);
+
+// ==================== Value-Added Services（增值服务）====================
+rpc CreateVASOrder(CreateVASOrderRequest) returns (CreateVASOrderResponse);
+rpc ConfirmVAS(ConfirmVASRequest) returns (ConfirmVASResponse);
+
+// ==================== Yard Management（场院管理）====================
+rpc CheckInVehicle(CheckInVehicleRequest) returns (CheckInVehicleResponse);
+rpc CheckOutVehicle(CheckOutVehicleRequest) returns (CheckOutVehicleResponse);
+
+// ==================== Integration with Other Modules（与其他模块集成）====================
+rpc IntegrateWithQuality(IntegrateWithQualityRequest) returns (IntegrateWithQualityResponse); // 与QM集成
+
+// ==================== Storage Strategies（存储策略配置）====================
+rpc CreatePutawayStrategy(CreatePutawayStrategyRequest) returns (CreatePutawayStrategyResponse);
+rpc GetPutawayStrategy(GetPutawayStrategyRequest) returns (GetPutawayStrategyResponse);
+rpc ListPutawayStrategies(ListPutawayStrategiesRequest) returns (ListPutawayStrategiesResponse);
+
+rpc CreateStockRemovalStrategy(CreateStockRemovalStrategyRequest) returns (CreateStockRemovalStrategyResponse);
+rpc GetStockRemovalStrategy(GetStockRemovalStrategyRequest) returns (GetStockRemovalStrategyResponse);
+rpc ListStockRemovalStrategies(ListStockRemovalStrategiesRequest) returns (ListStockRemovalStrategiesResponse);
+
+rpc CreateReplenishmentStrategy(CreateReplenishmentStrategyRequest) returns (CreateReplenishmentStrategyResponse);
+rpc GetReplenishmentStrategy(GetReplenishmentStrategyRequest) returns (GetReplenishmentStrategyResponse);
+rpc ListReplenishmentStrategies(ListReplenishmentStrategiesRequest) returns (ListReplenishmentStrategiesResponse);
+
+rpc CreateStorageTypeSearchSequence(CreateStorageTypeSearchSequenceRequest) returns (CreateStorageTypeSearchSequenceResponse);
+rpc CreateStorageBinSearchRule(CreateStorageBinSearchRuleRequest) returns (CreateStorageBinSearchRuleResponse);
+
+// ==================== Slotting（槽位管理）====================
+rpc RunSlotting(RunSlottingRequest) returns (RunSlottingResponse);
+rpc GetSlottingRecommendation(GetSlottingRecommendationRequest) returns (GetSlottingRecommendationResponse);
+
+// ==================== Packaging Specification（包装规范）====================
+rpc CreatePackagingSpecification(CreatePackagingSpecificationRequest) returns (CreatePackagingSpecificationResponse);
+rpc GetPackagingSpecification(GetPackagingSpecificationRequest) returns (GetPackagingSpecificationResponse);
+rpc ListPackagingSpecifications(ListPackagingSpecificationsRequest) returns (ListPackagingSpecificationsResponse);
+
+// ==================== Cross-Docking（跨库转移）====================
+rpc CreateCrossDockingPlan(CreateCrossDockingPlanRequest) returns (CreateCrossDockingPlanResponse);
+rpc ExecuteCrossDocking(ExecuteCrossDockingRequest) returns (ExecuteCrossDockingResponse);
+
+// ==================== Labor Management（劳动力管理）====================
+rpc RecordLaborTime(RecordLaborTimeRequest) returns (RecordLaborTimeResponse);
+rpc GetLaborPerformance(GetLaborPerformanceRequest) returns (GetLaborPerformanceResponse);
+
+// ==================== Layout-Oriented Storage Control（布局导向存储控制）====================
+rpc CreateLOSCProcess(CreateLOSCProcessRequest) returns (CreateLOSCProcessResponse);
+
+// ==================== Transportation Integration（与运输管理集成）====================
+rpc CreateTransportationUnit(CreateTransportationUnitRequest) returns (CreateTransportationUnitResponse);
+rpc LoadTransportationUnit(LoadTransportationUnitRequest) returns (LoadTransportationUnitResponse);
+rpc CreateFreightOrder(CreateFreightOrderRequest) returns (CreateFreightOrderResponse);
+
+// ==================== Nested HU & Capacity Check（嵌套HU & 容量检查）====================
+rpc CreateNestedHU(CreateNestedHURequest) returns (CreateNestedHUResponse);
+rpc CheckBinCapacity(CheckBinCapacityRequest) returns (CheckBinCapacityResponse);
+
+// ==================== Kitting（套件管理）====================
+rpc CreateKitComponent(CreateKitComponentRequest) returns (CreateKitComponentResponse);
+rpc ExecuteKitting(ExecuteKittingRequest) returns (ExecuteKittingResponse);
 }
 
-message PlaceholderResponse {
-  string message = 1;
+// ============================================================================
+// Enums
+// ============================================================================
+
+enum WarehouseType {
+WAREHOUSE_TYPE_UNSPECIFIED = 0;
+WAREHOUSE_TYPE_DISTRIBUTION_CENTER = 1;
+WAREHOUSE_TYPE_PRODUCTION = 2;
+WAREHOUSE_TYPE_EXTERNAL = 3;
+}
+
+enum StorageTypeCode {
+STORAGE_TYPE_UNSPECIFIED = 0;
+STORAGE_TYPE_STANDARD = 1; // 标准货架
+STORAGE_TYPE_BULK = 2;     // 散装存储
+STORAGE_TYPE_HIGH_RACK = 3;// 高架存储
+STORAGE_TYPE_FIXED_BIN = 4;// 固定仓位
+}
+
+enum HandlingUnitType {
+HU_TYPE_UNSPECIFIED = 0;
+HU_TYPE_PALLET = 1;
+HU_TYPE_CARTON = 2;
+HU_TYPE_CONTAINER = 3;
+}
+
+enum DeliveryStatus {
+DELIVERY_STATUS_UNSPECIFIED = 0;
+DELIVERY_STATUS_CREATED = 1;
+DELIVERY_STATUS_CONFIRMED = 2;
+DELIVERY_STATUS_PICKED = 3;
+DELIVERY_STATUS_PACKED = 4;
+DELIVERY_STATUS_SHIPPED = 5;
+DELIVERY_STATUS_COMPLETED = 6;
+}
+
+enum WarehouseTaskStatus {
+WT_STATUS_UNSPECIFIED = 0;
+WT_STATUS_OPEN = 1;
+WT_STATUS_CONFIRMED = 2;
+WT_STATUS_CANCELED = 3;
+}
+
+enum WaveStatus {
+WAVE_STATUS_UNSPECIFIED = 0;
+WAVE_STATUS_CREATED = 1;
+WAVE_STATUS_RELEASED = 2;
+WAVE_STATUS_COMPLETED = 3;
+}
+
+// ============================================================================
+// Warehouse Structure（仓库结构）
+// ============================================================================
+
+message Warehouse {
+string id = 1;
+string tenant_id = 2;
+string warehouse_number = 3; // 如 "0001"
+string name = 4;
+WarehouseType warehouse_type = 5;
+string plant_code = 6; // 关联工厂
+killer.common.v1.Address address = 7;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreateWarehouseRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+string name = 3;
+WarehouseType warehouse_type = 4;
+string plant_code = 5;
+killer.common.v1.Address address = 6;
+string created_by = 100;
+}
+
+message CreateWarehouseResponse {
+Warehouse warehouse = 1;
+}
+
+message GetWarehouseRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+}
+
+message GetWarehouseResponse {
+Warehouse warehouse = 1;
+}
+
+message ListWarehousesRequest {
+string tenant_id = 1;
+string plant_code = 2;
+killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListWarehousesResponse {
+repeated Warehouse warehouses = 1;
+killer.common.v1.PageResponse pagination = 2;
+}
+
+message StorageType {
+string id = 1;
+string tenant_id = 2;
+string warehouse_number = 3;
+StorageTypeCode code = 4;
+string description = 5;
+bool putaway_control = 6; // 上架控制
+bool stock_removal_control = 7; // 出库控制
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreateStorageTypeRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+StorageTypeCode code = 3;
+string description = 4;
+bool putaway_control = 5;
+bool stock_removal_control = 6;
+string created_by = 100;
+}
+
+message CreateStorageTypeResponse {
+StorageType storage_type = 1;
+}
+
+message GetStorageTypeRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+StorageTypeCode code = 3;
+}
+
+message GetStorageTypeResponse {
+StorageType storage_type = 1;
+}
+
+message ListStorageTypesRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListStorageTypesResponse {
+repeated StorageType storage_types = 1;
+killer.common.v1.PageResponse pagination = 2;
+}
+
+message StorageSection {
+string id = 1;
+string tenant_id = 2;
+string warehouse_number = 3;
+StorageTypeCode storage_type = 4;
+string section_code = 5;
+string description = 6;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreateStorageSectionRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+StorageTypeCode storage_type = 3;
+string section_code = 4;
+string description = 5;
+string created_by = 100;
+}
+
+message CreateStorageSectionResponse {
+StorageSection storage_section = 1;
+}
+
+message GetStorageSectionRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+StorageTypeCode storage_type = 3;
+string section_code = 4;
+}
+
+message GetStorageSectionResponse {
+StorageSection storage_section = 1;
+}
+
+message ListStorageSectionsRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+StorageTypeCode storage_type = 3;
+killer.common.v1.PageRequest pagination = 4;
+}
+
+message ListStorageSectionsResponse {
+repeated StorageSection storage_sections = 1;
+killer.common.v1.PageResponse pagination = 2;
+}
+
+message StorageBin {
+string id = 1;
+string tenant_id = 2;
+string warehouse_number = 3;
+StorageTypeCode storage_type = 4;
+string section_code = 5;
+string bin_code = 6; // 如 "A-01-01"
+string description = 7;
+double max_weight = 8;
+double max_volume = 9;
+bool is_blocked = 10;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreateStorageBinRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+StorageTypeCode storage_type = 3;
+string section_code = 4;
+string bin_code = 5;
+string description = 6;
+double max_weight = 7;
+double max_volume = 8;
+string created_by = 100;
+}
+
+message CreateStorageBinResponse {
+StorageBin storage_bin = 1;
+}
+
+message GetStorageBinRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+StorageTypeCode storage_type = 3;
+string section_code = 4;
+string bin_code = 5;
+}
+
+message GetStorageBinResponse {
+StorageBin storage_bin = 1;
+}
+
+message ListStorageBinsRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+StorageTypeCode storage_type = 3;
+string section_code = 4;
+killer.common.v1.PageRequest pagination = 5;
+}
+
+message ListStorageBinsResponse {
+repeated StorageBin storage_bins = 1;
+killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Handling Unit（处理单元）
+// ============================================================================
+
+message HandlingUnit {
+string id = 1;
+string tenant_id = 2;
+string hu_number = 3; // HU标识
+HandlingUnitType hu_type = 4;
+string warehouse_number = 5;
+repeated HUPackItem packed_items = 6;
+double gross_weight = 7;
+double net_weight = 8;
+string status = 9; // "CREATED", "PACKED", "SHIPPED"
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message HUPackItem {
+string material_id = 1;
+double quantity = 2;
+string batch_number = 3;
+string serial_number = 4;
+}
+
+message CreateHandlingUnitRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+HandlingUnitType hu_type = 3;
+string created_by = 100;
+}
+
+message CreateHandlingUnitResponse {
+HandlingUnit hu = 1;
+}
+
+message PackHandlingUnitRequest {
+string tenant_id = 1;
+string hu_id = 2;
+repeated HUPackItem items = 3;
+double gross_weight = 4;
+double net_weight = 5;
+string packed_by = 100;
+}
+
+message PackHandlingUnitResponse {
+HandlingUnit hu = 1;
+}
+
+message UnpackHandlingUnitRequest {
+string tenant_id = 1;
+string hu_id = 2;
+string unpacked_by = 100;
+}
+
+message UnpackHandlingUnitResponse {
+HandlingUnit hu = 1;
+}
+
+message GetHandlingUnitRequest {
+string tenant_id = 1;
+string hu_number = 2;
+}
+
+message GetHandlingUnitResponse {
+HandlingUnit hu = 1;
+}
+
+message ListHandlingUnitsRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+string status = 3;
+killer.common.v1.PageRequest pagination = 4;
+}
+
+message ListHandlingUnitsResponse {
+repeated HandlingUnit hus = 1;
+killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Inbound Delivery（入库交货）
+// ============================================================================
+
+message InboundDelivery {
+string id = 1;
+string tenant_id = 2;
+string delivery_number = 3;
+string vendor_id = 4;
+string po_number = 5; // 关联PO
+repeated DeliveryItem items = 6;
+DeliveryStatus status = 7;
+google.protobuf.Timestamp planned_arrival = 8;
+google.protobuf.Timestamp actual_arrival = 9;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message DeliveryItem {
+int32 item_number = 1;
+string material_id = 2;
+double quantity = 3;
+string hu_number = 4;
+}
+
+message CreateInboundDeliveryRequest {
+string tenant_id = 1;
+string vendor_id = 2;
+string po_number = 3;
+repeated DeliveryItem items = 4;
+google.protobuf.Timestamp planned_arrival = 5;
+string created_by = 100;
+}
+
+message CreateInboundDeliveryResponse {
+InboundDelivery delivery = 1;
+}
+
+message ConfirmInboundDeliveryRequest {
+string tenant_id = 1;
+string delivery_id = 2;
+google.protobuf.Timestamp actual_arrival = 3;
+string confirmed_by = 100;
+}
+
+message ConfirmInboundDeliveryResponse {
+InboundDelivery delivery = 1;
+}
+
+message PutawayStockRequest {
+string tenant_id = 1;
+string delivery_id = 2;
+repeated PutawayAssignment assignments = 3;
+string putaway_by = 100;
+}
+
+message PutawayAssignment {
+int32 item_number = 1;
+string storage_bin = 2;
+double quantity = 3;
+}
+
+message PutawayStockResponse {
+InboundDelivery delivery = 1;
+repeated killer.materials.v1.GoodsMovement movements = 2;
+}
+
+message GetInboundDeliveryRequest {
+string tenant_id = 1;
+string delivery_number = 2;
+}
+
+message GetInboundDeliveryResponse {
+InboundDelivery delivery = 1;
+}
+
+message ListInboundDeliveriesRequest {
+string tenant_id = 1;
+DeliveryStatus status = 2;
+killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListInboundDeliveriesResponse {
+repeated InboundDelivery deliveries = 1;
+killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Outbound Delivery（出库交货）
+// ============================================================================
+
+message OutboundDelivery {
+string id = 1;
+string tenant_id = 2;
+string delivery_number = 3;
+string customer_id = 4;
+string sales_order_number = 5; // 关联销售订单
+repeated DeliveryItem items = 6;
+DeliveryStatus status = 7;
+google.protobuf.Timestamp planned_ship = 8;
+google.protobuf.Timestamp actual_ship = 9;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreateOutboundDeliveryRequest {
+string tenant_id = 1;
+string customer_id = 2;
+string sales_order_number = 3;
+repeated DeliveryItem items = 4;
+google.protobuf.Timestamp planned_ship = 5;
+string created_by = 100;
+}
+
+message CreateOutboundDeliveryResponse {
+OutboundDelivery delivery = 1;
+}
+
+message PickStockRequest {
+string tenant_id = 1;
+string delivery_id = 2;
+repeated PickAssignment assignments = 3;
+string picked_by = 100;
+}
+
+message PickAssignment {
+int32 item_number = 1;
+string storage_bin = 2;
+double quantity = 3;
+}
+
+message PickStockResponse {
+OutboundDelivery delivery = 1;
+repeated killer.materials.v1.GoodsMovement movements = 2;
+}
+
+message PackOutboundDeliveryRequest {
+string tenant_id = 1;
+string delivery_id = 2;
+repeated string hu_numbers = 3;
+string packed_by = 100;
+}
+
+message PackOutboundDeliveryResponse {
+OutboundDelivery delivery = 1;
+}
+
+message PostGoodsIssueOutboundRequest {
+string tenant_id = 1;
+string delivery_id = 2;
+google.protobuf.Timestamp actual_ship = 3;
+string posted_by = 100;
+}
+
+message PostGoodsIssueOutboundResponse {
+OutboundDelivery delivery = 1;
+killer.materials.v1.GoodsMovement movement = 2;
+killer.financial.v1.AccountingDocument accounting_document = 3;
+}
+
+message GetOutboundDeliveryRequest {
+string tenant_id = 1;
+string delivery_number = 2;
+}
+
+message GetOutboundDeliveryResponse {
+OutboundDelivery delivery = 1;
+}
+
+message ListOutboundDeliveriesRequest {
+string tenant_id = 1;
+DeliveryStatus status = 2;
+killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListOutboundDeliveriesResponse {
+repeated OutboundDelivery deliveries = 1;
+killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Warehouse Task & Order（仓库任务 & 订单）
+// ============================================================================
+
+message WarehouseOrder {
+string id = 1;
+string tenant_id = 2;
+string wo_number = 3;
+repeated WarehouseTask tasks = 4;
+string reference_document = 5; // 如交货ID
+WarehouseTaskStatus status = 6;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message WarehouseTask {
+int32 task_number = 1;
+string source_bin = 2;
+string destination_bin = 3;
+string material_id = 4;
+double quantity = 5;
+string hu_number = 6;
+WarehouseTaskStatus status = 7;
+}
+
+message CreateWarehouseOrderRequest {
+string tenant_id = 1;
+string reference_document = 2;
+repeated WarehouseTask tasks = 3;
+string created_by = 100;
+}
+
+message CreateWarehouseOrderResponse {
+WarehouseOrder wo = 1;
+}
+
+message ConfirmWarehouseTaskRequest {
+string tenant_id = 1;
+string wo_id = 2;
+int32 task_number = 3;
+string confirmed_by = 100;
+}
+
+message ConfirmWarehouseTaskResponse {
+WarehouseOrder wo = 1;
+killer.materials.v1.GoodsMovement movement = 2; // 如果涉及库存移动
+}
+
+message GetWarehouseOrderRequest {
+string tenant_id = 1;
+string wo_number = 2;
+}
+
+message GetWarehouseOrderResponse {
+WarehouseOrder wo = 1;
+}
+
+message ListWarehouseOrdersRequest {
+string tenant_id = 1;
+WarehouseTaskStatus status = 2;
+killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListWarehouseOrdersResponse {
+repeated WarehouseOrder wos = 1;
+killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Inventory Management（库存管理）
+// ============================================================================
+
+message StockOverview {
+string material_id = 1;
+string warehouse_number = 2;
+string storage_bin = 3;
+double quantity = 4;
+string batch_number = 5;
+killer.materials.v1.StockType stock_type = 6;
+}
+
+message GetStockOverviewRequest {
+string tenant_id = 1;
+string material_id = 2;
+string warehouse_number = 3;
+string storage_bin = 4;
+bool include_batches = 5;
+}
+
+message GetStockOverviewResponse {
+repeated StockOverview stocks = 1;
+}
+
+message AdjustStockRequest {
+string tenant_id = 1;
+string material_id = 2;
+string warehouse_number = 3;
+string storage_bin = 4;
+double adjustment_quantity = 5; // 正增负减
+string reason = 6;
+string adjusted_by = 100;
+}
+
+message AdjustStockResponse {
+killer.materials.v1.GoodsMovement movement = 1;
+}
+
+message TransferStockRequest {
+string tenant_id = 1;
+string material_id = 2;
+string from_bin = 3;
+string to_bin = 4;
+double quantity = 5;
+string transferred_by = 100;
+}
+
+message TransferStockResponse {
+killer.materials.v1.GoodsMovement movement = 1;
+}
+
+// ============================================================================
+// Physical Inventory（物理库存）
+// ============================================================================
+
+message PhysicalInventory {
+string id = 1;
+string tenant_id = 2;
+string pi_number = 3;
+string warehouse_number = 4;
+repeated PIInventoryItem items = 5;
+string status = 6; // "CREATED", "COUNTED", "POSTED"
+google.protobuf.Timestamp count_date = 7;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message PIInventoryItem {
+string storage_bin = 1;
+string material_id = 2;
+double book_quantity = 3;
+double counted_quantity = 4;
+double difference = 5;
+string batch_number = 6;
+}
+
+message CreatePhysicalInventoryRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+repeated string storage_bins = 3; // 要盘点的仓位
+string created_by = 100;
+}
+
+message CreatePhysicalInventoryResponse {
+PhysicalInventory pi = 1;
+}
+
+message CountPhysicalInventoryRequest {
+string tenant_id = 1;
+string pi_id = 2;
+repeated PIInventoryCount counts = 3;
+string counted_by = 100;
+}
+
+message PIInventoryCount {
+string storage_bin = 1;
+string material_id = 2;
+double counted_quantity = 3;
+string batch_number = 4;
+}
+
+message CountPhysicalInventoryResponse {
+PhysicalInventory pi = 1;
+}
+
+message PostPhysicalInventoryDifferencesRequest {
+string tenant_id = 1;
+string pi_id = 2;
+string posted_by = 100;
+}
+
+message PostPhysicalInventoryDifferencesResponse {
+PhysicalInventory pi = 1;
+repeated killer.materials.v1.GoodsMovement adjustments = 2;
+}
+
+message GetPhysicalInventoryRequest {
+string tenant_id = 1;
+string pi_number = 2;
+}
+
+message GetPhysicalInventoryResponse {
+PhysicalInventory pi = 1;
+}
+
+// ============================================================================
+// Resource Management（资源管理）
+// ============================================================================
+
+enum ResourceType {
+RESOURCE_TYPE_UNSPECIFIED = 0;
+RESOURCE_TYPE_FORKLIFT = 1;
+RESOURCE_TYPE_PICKER = 2;
+RESOURCE_TYPE_CONVEYOR = 3;
+}
+
+message Resource {
+string id = 1;
+string tenant_id = 2;
+string resource_number = 3;
+ResourceType resource_type = 4;
+string description = 5;
+string warehouse_number = 6;
+string status = 7; // "AVAILABLE", "IN_USE", "MAINTENANCE"
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreateResourceRequest {
+string tenant_id = 1;
+string resource_number = 2;
+ResourceType resource_type = 3;
+string description = 4;
+string warehouse_number = 5;
+string created_by = 100;
+}
+
+message CreateResourceResponse {
+Resource resource = 1;
+}
+
+message GetResourceRequest {
+string tenant_id = 1;
+string resource_number = 2;
+}
+
+message GetResourceResponse {
+Resource resource = 1;
+}
+
+message ListResourcesRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+ResourceType resource_type = 3;
+killer.common.v1.PageRequest pagination = 4;
+}
+
+message ListResourcesResponse {
+repeated Resource resources = 1;
+killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Wave Management（波次管理）
+// ============================================================================
+
+message Wave {
+string id = 1;
+string tenant_id = 2;
+string wave_number = 3;
+repeated string delivery_ids = 4; // 包含的出库交货
+WaveStatus status = 5;
+google.protobuf.Timestamp release_time = 6;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreateWaveRequest {
+string tenant_id = 1;
+repeated string delivery_ids = 2;
+string created_by = 100;
+}
+
+message CreateWaveResponse {
+Wave wave = 1;
+}
+
+message ReleaseWaveRequest {
+string tenant_id = 1;
+string wave_id = 2;
+string released_by = 100;
+}
+
+message ReleaseWaveResponse {
+Wave wave = 1;
+repeated WarehouseOrder wos = 2; // 生成的仓库订单
+}
+
+message GetWaveRequest {
+string tenant_id = 1;
+string wave_number = 2;
+}
+
+message GetWaveResponse {
+Wave wave = 1;
+}
+
+message ListWavesRequest {
+string tenant_id = 1;
+WaveStatus status = 2;
+killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListWavesResponse {
+repeated Wave waves = 1;
+killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Value-Added Services（增值服务）
+// ============================================================================
+
+message VASOrder {
+string id = 1;
+string tenant_id = 2;
+string vas_number = 3;
+string reference_document = 4; // 如交货ID
+repeated VASActivity activities = 5;
+string status = 6;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message VASActivity {
+string activity_type = 1; // 如 "LABELING", "REPACKING"
+string description = 2;
+}
+
+message CreateVASOrderRequest {
+string tenant_id = 1;
+string reference_document = 2;
+repeated VASActivity activities = 3;
+string created_by = 100;
+}
+
+message CreateVASOrderResponse {
+VASOrder vas_order = 1;
+}
+
+message ConfirmVASRequest {
+string tenant_id = 1;
+string vas_id = 2;
+string confirmed_by = 100;
+}
+
+message ConfirmVASResponse {
+VASOrder vas_order = 1;
+}
+
+// ============================================================================
+// Yard Management（场院管理）
+// ============================================================================
+
+message VehicleCheckIn {
+string id = 1;
+string tenant_id = 2;
+string vehicle_number = 3;
+string driver_name = 4;
+string reference_document = 5; // 如交货ID
+google.protobuf.Timestamp check_in_time = 6;
+string gate = 7;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CheckInVehicleRequest {
+string tenant_id = 1;
+string vehicle_number = 2;
+string driver_name = 3;
+string reference_document = 4;
+string gate = 5;
+string checked_in_by = 100;
+}
+
+message CheckInVehicleResponse {
+VehicleCheckIn check_in = 1;
+}
+
+message CheckOutVehicleRequest {
+string tenant_id = 1;
+string check_in_id = 2;
+string checked_out_by = 100;
+}
+
+message CheckOutVehicleResponse {
+VehicleCheckIn check_in = 1;
+google.protobuf.Timestamp check_out_time = 2;
+}
+
+// ============================================================================
+// Integration with Quality Management（与QM集成示例）
+// ============================================================================
+
+message IntegrateWithQualityRequest {
+string tenant_id = 1;
+string movement_id = 2; // 收货移动ID
+string quality_decision = 3; // "ACCEPT", "REJECT"
+string integrated_by = 100;
+}
+
+message IntegrateWithQualityResponse {
+killer.materials.v1.GoodsMovement updated_movement = 1; // 更新库存类型为质检或可用
+}
+
+// ============================================================================
+// Storage Strategies（存储策略）
+// ============================================================================
+
+enum PutawayStrategyType {
+PUTAWAY_STRATEGY_UNSPECIFIED = 0;
+PUTAWAY_STRATEGY_FIXED_BIN = 1;              // 固定仓位
+PUTAWAY_STRATEGY_ADDITION_TO_EXISTING = 2;   // 添加到现有库存
+PUTAWAY_STRATEGY_EMPTY_BIN = 3;              // 空仓位
+PUTAWAY_STRATEGY_NEAR_PICKING_BIN = 4;       // 靠近拣货位
+PUTAWAY_STRATEGY_BULK = 5;                   // 散装存储
+}
+
+message PutawayStrategy {
+string id = 1;
+string tenant_id = 2;
+string warehouse_number = 3;
+string strategy_id = 4;
+PutawayStrategyType strategy_type = 5;
+repeated string storage_type_sequence = 6; // 存储类型搜索顺序
+string hazard_priority = 7; // 危险品优先级
+bool capacity_check = 8;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreatePutawayStrategyRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+string strategy_id = 3;
+PutawayStrategyType strategy_type = 4;
+repeated string storage_type_sequence = 5;
+string hazard_priority = 6;
+bool capacity_check = 7;
+string created_by = 100;
+}
+
+message CreatePutawayStrategyResponse {
+PutawayStrategy strategy = 1;
+}
+
+message GetPutawayStrategyRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+string strategy_id = 3;
+}
+
+message GetPutawayStrategyResponse {
+PutawayStrategy strategy = 1;
+}
+
+message ListPutawayStrategiesRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListPutawayStrategiesResponse {
+repeated PutawayStrategy strategies = 1;
+killer.common.v1.PageResponse pagination = 2;
+}
+
+enum StockRemovalStrategyType {
+STOCK_REMOVAL_STRATEGY_UNSPECIFIED = 0;
+STOCK_REMOVAL_STRATEGY_FIFO = 1;
+STOCK_REMOVAL_STRATEGY_LIFO = 2;
+STOCK_REMOVAL_STRATEGY_FEFO = 3; // 最早过期先出
+STOCK_REMOVAL_STRATEGY_PARTIAL_QUANTITY = 4;
+STOCK_REMOVAL_STRATEGY_LARGE_SMALL = 5;
+}
+
+message StockRemovalStrategy {
+string id = 1;
+string tenant_id = 2;
+string warehouse_number = 3;
+string strategy_id = 4;
+StockRemovalStrategyType strategy_type = 5;
+repeated string storage_type_sequence = 6;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreateStockRemovalStrategyRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+string strategy_id = 3;
+StockRemovalStrategyType strategy_type = 4;
+repeated string storage_type_sequence = 5;
+string created_by = 100;
+}
+
+message CreateStockRemovalStrategyResponse {
+StockRemovalStrategy strategy = 1;
+}
+
+message GetStockRemovalStrategyRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+string strategy_id = 3;
+}
+
+message GetStockRemovalStrategyResponse {
+StockRemovalStrategy strategy = 1;
+}
+
+message ListStockRemovalStrategiesRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListStockRemovalStrategiesResponse {
+repeated StockRemovalStrategy strategies = 1;
+killer.common.v1.PageResponse pagination = 2;
+}
+
+message ReplenishmentStrategy {
+string id = 1;
+string tenant_id = 2;
+string warehouse_number = 3;
+string strategy_id = 4;
+double min_stock_level = 5;
+double max_stock_level = 6;
+string replenishment_type = 7; // "FIXED_BIN", "PLANNED"
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreateReplenishmentStrategyRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+string strategy_id = 3;
+double min_stock_level = 4;
+double max_stock_level = 5;
+string replenishment_type = 6;
+string created_by = 100;
+}
+
+message CreateReplenishmentStrategyResponse {
+ReplenishmentStrategy strategy = 1;
+}
+
+message GetReplenishmentStrategyRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+string strategy_id = 3;
+}
+
+message GetReplenishmentStrategyResponse {
+ReplenishmentStrategy strategy = 1;
+}
+
+message ListReplenishmentStrategiesRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListReplenishmentStrategiesResponse {
+repeated ReplenishmentStrategy strategies = 1;
+killer.common.v1.PageResponse pagination = 2;
+}
+
+message StorageTypeSearchSequence {
+string id = 1;
+string tenant_id = 2;
+string warehouse_number = 3;
+string sequence_id = 4;
+repeated string storage_types = 5; // 顺序列表
+string activity = 6; // "PUTAWAY" or "REMOVAL"
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreateStorageTypeSearchSequenceRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+string sequence_id = 3;
+repeated string storage_types = 4;
+string activity = 5;
+string created_by = 100;
+}
+
+message CreateStorageTypeSearchSequenceResponse {
+StorageTypeSearchSequence sequence = 1;
+}
+
+message StorageBinSearchRule {
+string id = 1;
+string tenant_id = 2;
+string warehouse_number = 3;
+string rule_id = 4;
+string storage_type = 5;
+string sorting_criteria = 6; // 如 "QUANTITY_DESC", "EXPIRY_ASC"
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreateStorageBinSearchRuleRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+string rule_id = 3;
+string storage_type = 4;
+string sorting_criteria = 5;
+string created_by = 100;
+}
+
+message CreateStorageBinSearchRuleResponse {
+StorageBinSearchRule rule = 1;
+}
+
+// ============================================================================
+// Slotting（槽位管理）
+// ============================================================================
+
+message SlottingRecommendation {
+string material_id = 1;
+string current_storage_type = 2;
+string recommended_storage_type = 3;
+string current_bin = 4;
+string recommended_bin = 5;
+double turnover_score = 6;
+double volume_score = 7;
+}
+
+message RunSlottingRequest {
+string tenant_id = 1;
+string warehouse_number = 2;
+repeated string material_ids = 3; // 可选，空则全仓库
+string executed_by = 100;
+}
+
+message RunSlottingResponse {
+repeated SlottingRecommendation recommendations = 1;
+}
+
+message GetSlottingRecommendationRequest {
+string tenant_id = 1;
+string material_id = 2;
+string warehouse_number = 3;
+}
+
+message GetSlottingRecommendationResponse {
+SlottingRecommendation recommendation = 1;
+}
+
+// ============================================================================
+// Packaging Specification（包装规范）
+// ============================================================================
+
+message PackagingSpecification {
+string id = 1;
+string tenant_id = 2;
+string spec_number = 3;
+string material_id = 4;
+HandlingUnitType hu_type = 5;
+int32 max_levels = 6; // 嵌套层数
+int32 items_per_level = 7;
+string label_template = 8;
+repeated PackStep steps = 9;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message PackStep {
+int32 level = 1;
+HandlingUnitType hu_type = 2;
+int32 quantity_per_hu = 3;
+}
+
+message CreatePackagingSpecificationRequest {
+string tenant_id = 1;
+string spec_number = 2;
+string material_id = 3;
+HandlingUnitType hu_type = 4;
+int32 max_levels = 5;
+int32 items_per_level = 6;
+string label_template = 7;
+repeated PackStep steps = 8;
+string created_by = 100;
+}
+
+message CreatePackagingSpecificationResponse {
+PackagingSpecification spec = 1;
+}
+
+message GetPackagingSpecificationRequest {
+string tenant_id = 1;
+string material_id = 2;
+}
+
+message GetPackagingSpecificationResponse {
+PackagingSpecification spec = 1;
+}
+
+message ListPackagingSpecificationsRequest {
+string tenant_id = 1;
+string material_id = 2;
+killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListPackagingSpecificationsResponse {
+repeated PackagingSpecification specs = 1;
+killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Cross-Docking（跨库转移）
+// ============================================================================
+
+message CrossDockingPlan {
+string id = 1;
+string tenant_id = 2;
+string plan_number = 3;
+string inbound_delivery_id = 4;
+string outbound_delivery_id = 5;
+repeated CrossDockingItem items = 6;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CrossDockingItem {
+int32 item_number = 1;
+string material_id = 2;
+double quantity = 3;
+}
+
+message CreateCrossDockingPlanRequest {
+string tenant_id = 1;
+string inbound_delivery_id = 2;
+string outbound_delivery_id = 3;
+repeated CrossDockingItem items = 4;
+string created_by = 100;
+}
+
+message CreateCrossDockingPlanResponse {
+CrossDockingPlan plan = 1;
+}
+
+message ExecuteCrossDockingRequest {
+string tenant_id = 1;
+string plan_id = 2;
+string executed_by = 100;
+}
+
+message ExecuteCrossDockingResponse {
+repeated killer.materials.v1.GoodsMovement movements = 1; // 直接转移移动
+}
+
+// ============================================================================
+// Labor Management（劳动力管理）
+// ============================================================================
+
+message LaborTimeRecord {
+string id = 1;
+string tenant_id = 2;
+string resource_id = 3; // 员工/叉车司机
+string warehouse_task_id = 4;
+google.protobuf.Timestamp start_time = 5;
+google.protobuf.Timestamp end_time = 6;
+double engineered_time = 7; // 标准工时
+double actual_time = 8;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message RecordLaborTimeRequest {
+string tenant_id = 1;
+string resource_id = 2;
+string warehouse_task_id = 3;
+google.protobuf.Timestamp start_time = 4;
+google.protobuf.Timestamp end_time = 5;
+string recorded_by = 100;
+}
+
+message RecordLaborTimeResponse {
+LaborTimeRecord record = 1;
+}
+
+message GetLaborPerformanceRequest {
+string tenant_id = 1;
+string resource_id = 2;
+google.protobuf.Timestamp from_date = 3;
+google.protobuf.Timestamp to_date = 4;
+}
+
+message LaborPerformance {
+string resource_id = 1;
+double total_actual_time = 2;
+double total_engineered_time = 3;
+double efficiency_rate = 4; // %
+}
+
+message GetLaborPerformanceResponse {
+LaborPerformance performance = 1;
+}
+
+// ============================================================================
+// Layout-Oriented Storage Control（LOSC）
+// ============================================================================
+
+message LOSCProcess {
+string id = 1;
+string tenant_id = 2;
+string process_id = 3;
+string inbound_delivery_id = 4;
+repeated LOSCStep steps = 5; // 如收货→质检→上架
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message LOSCStep {
+string step_type = 1; // "UNLOAD", "QUALITY_CHECK", "PUTAWAY"
+string intermediate_bin = 2;
+}
+
+message CreateLOSCProcessRequest {
+string tenant_id = 1;
+string inbound_delivery_id = 2;
+repeated LOSCStep steps = 3;
+string created_by = 100;
+}
+
+message CreateLOSCProcessResponse {
+LOSCProcess process = 1;
+}
+
+// ============================================================================
+// Transportation Integration（与TM集成）
+// ============================================================================
+
+message TransportationUnit {
+string id = 1;
+string tenant_id = 2;
+string tu_number = 3;
+string vehicle_id = 4;
+repeated string hu_numbers = 5;
+string status = 6; // "PLANNED", "LOADED", "DEPARTED"
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreateTransportationUnitRequest {
+string tenant_id = 1;
+string vehicle_id = 2;
+string created_by = 100;
+}
+
+message CreateTransportationUnitResponse {
+TransportationUnit tu = 1;
+}
+
+message LoadTransportationUnitRequest {
+string tenant_id = 1;
+string tu_id = 2;
+repeated string hu_numbers = 3;
+string loaded_by = 100;
+}
+
+message LoadTransportationUnitResponse {
+TransportationUnit tu = 1;
+}
+
+message FreightOrder {
+string id = 1;
+string tenant_id = 2;
+string fo_number = 3;
+repeated string tu_numbers = 4;
+string carrier_id = 5;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreateFreightOrderRequest {
+string tenant_id = 1;
+repeated string tu_numbers = 2;
+string carrier_id = 3;
+string created_by = 100;
+}
+
+message CreateFreightOrderResponse {
+FreightOrder fo = 1;
+}
+
+// ============================================================================
+// Nested HU & Capacity Check
+// ============================================================================
+
+message CreateNestedHURequest {
+string tenant_id = 1;
+string parent_hu_id = 2;
+repeated string child_hu_ids = 3;
+string created_by = 100;
+}
+
+message CreateNestedHUResponse {
+HandlingUnit parent_hu = 1;
+}
+
+message CheckBinCapacityRequest {
+string tenant_id = 1;
+string storage_bin = 2;
+string hu_id = 3;
+}
+
+message BinCapacityCheck {
+bool fits = 1;
+double used_weight_percent = 2;
+double used_volume_percent = 3;
+string message = 4;
+}
+
+message CheckBinCapacityResponse {
+BinCapacityCheck check = 1;
+}
+
+// ============================================================================
+// Kitting（套件管理）
+// ============================================================================
+
+message KitComponent {
+string id = 1;
+string tenant_id = 2;
+string kit_material_id = 3; // 成品套件物料
+string component_material_id = 4;
+double quantity = 5;
+killer.common.v1.AuditInfo audit = 100;
+int64 version = 101;
+}
+
+message CreateKitComponentRequest {
+string tenant_id = 1;
+string kit_material_id = 2;
+string component_material_id = 3;
+double quantity = 4;
+string created_by = 100;
+}
+
+message CreateKitComponentResponse {
+KitComponent component = 1;
+}
+
+message ExecuteKittingRequest {
+string tenant_id = 1;
+string kit_material_id = 2;
+double kit_quantity = 3;
+string destination_bin = 4;
+string executed_by = 100;
+}
+
+message ExecuteKittingResponse {
+killer.materials.v1.GoodsMovement kit_movement = 1; // 组件出库 + 套件入库
 }

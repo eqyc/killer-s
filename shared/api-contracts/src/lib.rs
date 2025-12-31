@@ -13,5 +13,17 @@ pub mod common {
     }
 }
 
+pub mod financial {
+    pub mod v1 {
+        pub use crate::generated::killer_financial_v1::*;
+    }
+}
+
+pub mod materials {
+    pub mod v1 {
+        pub use crate::generated::killer_materials_v1::*;
+    }
+}
+
 #[cfg(test)]
 mod tests;
