@@ -1,10 +1,2269 @@
 syntax = "proto3";
+
 package killer.materials.v1;
 
-message PlaceholderRequest {
-  string id = 1;
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/field_mask.proto";
+import "common/v1/common.proto";
+import "financial/v1/financial.proto";
+
+// ============================================================================
+// Materials Service - 物料管理服务
+// 基于 SAP S/4HANA MM (Material Management) 模块设计
+// ============================================================================
+
+service MaterialsService {
+
+  // ==================== Material Master（物料主数据）====================
+  rpc CreateMaterial(CreateMaterialRequest) returns (CreateMaterialResponse);
+  rpc UpdateMaterial(UpdateMaterialRequest) returns (UpdateMaterialResponse);
+  rpc GetMaterial(GetMaterialRequest) returns (GetMaterialResponse);
+  rpc ListMaterials(ListMaterialsRequest) returns (ListMaterialsResponse);
+  rpc DeleteMaterial(DeleteMaterialRequest) returns (DeleteMaterialResponse);
+
+  // ==================== Material Extensions（物料扩展视图）====================
+  rpc ExtendMaterialToPlant(ExtendMaterialToPlantRequest) returns (ExtendMaterialToPlantResponse);
+  rpc GetMaterialPlantView(GetMaterialPlantViewRequest) returns (GetMaterialPlantViewResponse);
+  rpc ExtendMaterialToPurchOrg(ExtendMaterialToPurchOrgRequest) returns (ExtendMaterialToPurchOrgResponse);
+  rpc GetMaterialPurchOrgView(GetMaterialPurchOrgViewRequest) returns (GetMaterialPurchOrgViewResponse);
+  rpc ExtendMaterialToSalesOrg(ExtendMaterialToSalesOrgRequest) returns (ExtendMaterialToSalesOrgResponse);
+  rpc GetMaterialSalesOrgView(GetMaterialSalesOrgViewRequest) returns (GetMaterialSalesOrgViewResponse);
+  rpc ExtendMaterialToMRP(ExtendMaterialToMRPRequest) returns (ExtendMaterialToMRPResponse);
+  rpc GetMaterialMRPView(GetMaterialMRPViewRequest) returns (GetMaterialMRPViewResponse);
+
+  // ==================== Material Type（物料类型）====================
+  rpc CreateMaterialType(CreateMaterialTypeRequest) returns (CreateMaterialTypeResponse);
+  rpc GetMaterialType(GetMaterialTypeRequest) returns (GetMaterialTypeResponse);
+  rpc ListMaterialTypes(ListMaterialTypesRequest) returns (ListMaterialTypesResponse);
+
+  // ==================== Material Group（物料组）====================
+  rpc CreateMaterialGroup(CreateMaterialGroupRequest) returns (CreateMaterialGroupResponse);
+  rpc GetMaterialGroup(GetMaterialGroupRequest) returns (GetMaterialGroupResponse);
+  rpc ListMaterialGroups(ListMaterialGroupsRequest) returns (ListMaterialGroupsResponse);
+
+  // ==================== Valuation Class（评估类）====================
+  rpc CreateValuationClass(CreateValuationClassRequest) returns (CreateValuationClassResponse);
+  rpc GetValuationClass(GetValuationClassRequest) returns (GetValuationClassResponse);
+  rpc ListValuationClasses(ListValuationClassesRequest) returns (ListValuationClassesResponse);
+
+  // ==================== Purchasing Organization & Group（采购组织 & 组）====================
+  rpc CreatePurchasingOrganization(CreatePurchasingOrganizationRequest) returns (CreatePurchasingOrganizationResponse);
+  rpc GetPurchasingOrganization(GetPurchasingOrganizationRequest) returns (GetPurchasingOrganizationResponse);
+  rpc ListPurchasingOrganizations(ListPurchasingOrganizationsRequest) returns (ListPurchasingOrganizationsResponse);
+
+  rpc CreatePurchasingGroup(CreatePurchasingGroupRequest) returns (CreatePurchasingGroupResponse);
+  rpc GetPurchasingGroup(GetPurchasingGroupRequest) returns (GetPurchasingGroupResponse);
+  rpc ListPurchasingGroups(ListPurchasingGroupsRequest) returns (ListPurchasingGroupsResponse);
+
+  // ==================== Plant & Storage Location（工厂 & 存储地点）====================
+  rpc CreatePlant(CreatePlantRequest) returns (CreatePlantResponse);
+  rpc GetPlant(GetPlantRequest) returns (GetPlantResponse);
+  rpc ListPlants(ListPlantsRequest) returns (ListPlantsResponse);
+
+  rpc CreateStorageLocation(CreateStorageLocationRequest) returns (CreateStorageLocationResponse);
+  rpc GetStorageLocation(GetStorageLocationRequest) returns (GetStorageLocationResponse);
+  rpc ListStorageLocations(ListStorageLocationsRequest) returns (ListStorageLocationsResponse);
+
+  // ==================== Vendor Master（供应商主数据）====================
+  rpc CreateVendor(CreateVendorRequest) returns (CreateVendorResponse);
+  rpc UpdateVendor(UpdateVendorRequest) returns (UpdateVendorResponse);
+  rpc GetVendor(GetVendorRequest) returns (GetVendorResponse);
+  rpc ListVendors(ListVendorsRequest) returns (ListVendorsResponse);
+
+  // ==================== Purchase Requisition（采购申请）====================
+  rpc CreatePurchaseRequisition(CreatePurchaseRequisitionRequest) returns (CreatePurchaseRequisitionResponse);
+  rpc ApprovePurchaseRequisition(ApprovePurchaseRequisitionRequest) returns (ApprovePurchaseRequisitionResponse);
+  rpc GetPurchaseRequisition(GetPurchaseRequisitionRequest) returns (GetPurchaseRequisitionResponse);
+  rpc ListPurchaseRequisitions(ListPurchaseRequisitionsRequest) returns (ListPurchaseRequisitionsResponse);
+
+  // ==================== Purchase Order（采购订单）====================
+  rpc CreatePurchaseOrder(CreatePurchaseOrderRequest) returns (CreatePurchaseOrderResponse);
+  rpc ConfirmPurchaseOrder(ConfirmPurchaseOrderRequest) returns (ConfirmPurchaseOrderResponse);
+  rpc GetPurchaseOrder(GetPurchaseOrderRequest) returns (GetPurchaseOrderResponse);
+  rpc ListPurchaseOrders(ListPurchaseOrdersRequest) returns (ListPurchaseOrdersResponse);
+
+  // ==================== Goods Receipt（收货）====================
+  rpc PostGoodsReceipt(PostGoodsReceiptRequest) returns (PostGoodsReceiptResponse);
+  rpc ReverseGoodsReceipt(ReverseGoodsReceiptRequest) returns (ReverseGoodsReceiptResponse);
+
+  // ==================== Invoice Verification（发票核验）====================
+  rpc CreateInvoiceVerification(CreateInvoiceVerificationRequest) returns (CreateInvoiceVerificationResponse);
+  rpc PostInvoiceVerification(PostInvoiceVerificationRequest) returns (PostInvoiceVerificationResponse);
+
+  // ==================== Contracts & Agreements（合同 & 协议）====================
+  rpc CreateOutlineAgreement(CreateOutlineAgreementRequest) returns (CreateOutlineAgreementResponse);
+  rpc GetOutlineAgreement(GetOutlineAgreementRequest) returns (GetOutlineAgreementResponse);
+  rpc ListOutlineAgreements(ListOutlineAgreementsRequest) returns (ListOutlineAgreementsResponse);
+
+  // ==================== Inventory Movements（库存移动）====================
+  rpc PostGoodsMovement(PostGoodsMovementRequest) returns (PostGoodsMovementResponse);
+  rpc ReverseGoodsMovement(ReverseGoodsMovementRequest) returns (ReverseGoodsMovementResponse);
+  rpc ListGoodsMovements(ListGoodsMovementsRequest) returns (ListGoodsMovementsResponse);
+
+  // ==================== Batch Management（批次管理）====================
+  rpc CreateBatch(CreateBatchRequest) returns (CreateBatchResponse);
+  rpc GetBatch(GetBatchRequest) returns (GetBatchResponse);
+  rpc ListBatches(ListBatchesRequest) returns (ListBatchesResponse);
+
+  // ==================== Physical Inventory（物理库存盘点）====================
+  rpc CreatePhysicalInventoryDocument(CreatePhysicalInventoryDocumentRequest) returns (CreatePhysicalInventoryDocumentResponse);
+  rpc PostPhysicalInventoryCount(PostPhysicalInventoryCountRequest) returns (PostPhysicalInventoryCountResponse);
+  rpc GetPhysicalInventoryDocument(GetPhysicalInventoryDocumentRequest) returns (GetPhysicalInventoryDocumentResponse);
+
+  // ==================== Inventory Balance & Valuation（库存余额与估值）====================
+  rpc GetMaterialStock(GetMaterialStockRequest) returns (GetMaterialStockResponse);
+  rpc GetMaterialValuation(GetMaterialValuationRequest) returns (GetMaterialValuationResponse);
+  rpc RunMaterialValuation(RunMaterialValuationRequest) returns (RunMaterialValuationResponse);
+
+  // ==================== Purchase Info Record（采购信息记录）====================
+  rpc CreatePurchaseInfoRecord(CreatePurchaseInfoRecordRequest) returns (CreatePurchaseInfoRecordResponse);
+  rpc UpdatePurchaseInfoRecord(UpdatePurchaseInfoRecordRequest) returns (UpdatePurchaseInfoRecordResponse);
+  rpc GetPurchaseInfoRecord(GetPurchaseInfoRecordRequest) returns (GetPurchaseInfoRecordResponse);
+  rpc ListPurchaseInfoRecords(ListPurchaseInfoRecordsRequest) returns (ListPurchaseInfoRecordsResponse);
+
+  // ==================== Source List（来源列表）====================
+  rpc CreateSourceList(CreateSourceListRequest) returns (CreateSourceListResponse);
+  rpc GetSourceList(GetSourceListRequest) returns (GetSourceListResponse);
+  rpc ListSourceLists(ListSourceListsRequest) returns (ListSourceListsResponse);
+
+  // ==================== Vendor Evaluation（供应商评估）====================
+  rpc EvaluateVendor(EvaluateVendorRequest) returns (EvaluateVendorResponse);
+  rpc GetVendorEvaluation(GetVendorEvaluationRequest) returns (GetVendorEvaluationResponse);
+
+  // ==================== 新增: 询价/报价（RFQ/Quotation）====================
+  rpc CreateRFQ(CreateRFQRequest) returns (CreateRFQResponse);
+  rpc SubmitRFQToVendors(SubmitRFQToVendorsRequest) returns (SubmitRFQToVendorsResponse);
+  rpc CreateQuotation(CreateQuotationRequest) returns (CreateQuotationResponse);
+  rpc CompareQuotations(CompareQuotationsRequest) returns (CompareQuotationsResponse);
+  rpc GetRFQ(GetRFQRequest) returns (GetRFQResponse);
+  rpc ListRFQs(ListRFQsRequest) returns (ListRFQsResponse);
+
+  // ==================== 新增: 库存转移订单（Stock Transport Order, STO）====================
+  rpc CreateStockTransportOrder(CreateStockTransportOrderRequest) returns (CreateStockTransportOrderResponse);
+  rpc PostSTOOutboundDelivery(PostSTOOutboundDeliveryRequest) returns (PostSTOOutboundDeliveryResponse);
+  rpc PostSTOGoodsIssue(PostSTOGoodsIssueRequest) returns (PostSTOGoodsIssueResponse);
+  rpc PostSTOGoodsReceipt(PostSTOGoodsReceiptRequest) returns (PostSTOGoodsReceiptResponse);
+
+  // ==================== 新增: 子合同采购（Subcontracting）====================
+  rpc CreateSubcontractingPO(CreateSubcontractingPORequest) returns (CreateSubcontractingPOResponse);
+  rpc ProvideComponentsToSubcontractor(ProvideComponentsToSubcontractorRequest) returns (ProvideComponentsToSubcontractorResponse);
+  rpc ReceiveSubcontractedMaterial(ReceiveSubcontractedMaterialRequest) returns (ReceiveSubcontractedMaterialResponse);
+
+  // ==================== 新增: 寄售采购（Consignment）====================
+  rpc PostConsignmentSettlement(PostConsignmentSettlementRequest) returns (PostConsignmentSettlementResponse);
+  rpc GetConsignmentStock(GetConsignmentStockRequest) returns (GetConsignmentStockResponse);
+
+  // ==================== 新增: 服务采购（Service Procurement）====================
+  rpc CreateServicePO(CreateServicePORequest) returns (CreateServicePOResponse);
+  rpc CreateServiceEntrySheet(CreateServiceEntrySheetRequest) returns (CreateServiceEntrySheetResponse);
+  rpc AcceptServiceEntrySheet(AcceptServiceEntrySheetRequest) returns (AcceptServiceEntrySheetResponse);
+
+  // ==================== 新增: 单位转换（Alternative UoM）====================
+  rpc CreateUnitOfMeasureConversion(CreateUnitOfMeasureConversionRequest) returns (CreateUnitOfMeasureConversionResponse);
+  rpc GetUnitOfMeasureConversions(GetUnitOfMeasureConversionsRequest) returns (GetUnitOfMeasureConversionsResponse);
+
+  // ==================== 新增: 序列号管理（Serial Number）====================
+  rpc AssignSerialNumbers(AssignSerialNumbersRequest) returns (AssignSerialNumbersResponse);
+  rpc GetSerialNumberHistory(GetSerialNumberHistoryRequest) returns (GetSerialNumberHistoryResponse);
+
+  // ==================== 新增: 预留（Reservation）====================
+  rpc CreateReservation(CreateReservationRequest) returns (CreateReservationResponse);
+  rpc GetReservation(GetReservationRequest) returns (GetReservationResponse);
+
+  // ==================== 新增: 释放策略（Release Strategy for PR/PO）====================
+  rpc CreateReleaseStrategy(CreateReleaseStrategyRequest) returns (CreateReleaseStrategyResponse);
+  rpc ReleaseDocument(ReleaseDocumentRequest) returns (ReleaseDocumentResponse);
+
+  // ==================== 新增: 编号范围配置（Number Range）====================
+  rpc ConfigureNumberRange(ConfigureNumberRangeRequest) returns (ConfigureNumberRangeResponse);
 }
 
-message PlaceholderResponse {
-  string message = 1;
+// ============================================================================
+// Enums
+// ============================================================================
+
+enum MaterialTypeCode {
+  MATERIAL_TYPE_CODE_UNSPECIFIED = 0;
+  MATERIAL_TYPE_CODE_RAW = 1;      // ROH 原材料
+  MATERIAL_TYPE_CODE_SEMI = 2;     // HALB 半成品
+  MATERIAL_TYPE_CODE_FINISHED = 3; // FERT 成品
+  MATERIAL_TYPE_CODE_TRADING = 4;  // HAWA 贸易品
+  MATERIAL_TYPE_CODE_PACKAGING = 5;// VERP 包装材料
+  MATERIAL_TYPE_CODE_SERVICE = 6;  // DIEN 服务
+  MATERIAL_TYPE_CODE_NON_VALUATED = 7; // NLAG 非评估物料
+  MATERIAL_TYPE_CODE_NON_STOCK = 8;    // UNBW 非库存物料
+}
+
+enum PriceControl {
+  PRICE_CONTROL_UNSPECIFIED = 0;
+  PRICE_CONTROL_STANDARD = 1;      // V - 标准价
+  PRICE_CONTROL_MOVING_AVERAGE = 2; // S - 移动平均价
+}
+
+enum MovementType {
+  MOVEMENT_TYPE_UNSPECIFIED = 0;
+  MOVEMENT_TYPE_GOODS_RECEIPT_PO = 1;     // 101 采购订单收货
+  MOVEMENT_TYPE_GOODS_ISSUE_COST_CENTER = 2; // 201 成本中心领料
+  MOVEMENT_TYPE_GOODS_ISSUE_PRODUCTION = 3;  // 261 生产订单领料
+  MOVEMENT_TYPE_TRANSFER_POSTING = 4;     // 311 存储地点转移
+  MOVEMENT_TYPE_INITIAL_ENTRY = 5;        // 561 初始库存录入
+  MOVEMENT_TYPE_SCRAP = 6;                // 551 报废
+  MOVEMENT_TYPE_GOODS_RETURN = 7;         // 122 退货
+  MOVEMENT_TYPE_STOCK_TRANSFER_ORDER = 8;  // 351 库存转移订单
+}
+
+enum StockType {
+  STOCK_TYPE_UNSPECIFIED = 0;
+  STOCK_TYPE_UNRESTRICTED = 1;        // 可用库存
+  STOCK_TYPE_QUALITY_INSPECTION = 2;  // 质检库存
+  STOCK_TYPE_BLOCKED = 3;             // 冻结库存
+  STOCK_TYPE_IN_TRANSIT = 4;          // 在途库存
+  STOCK_TYPE_RETURNS = 5;             // 退货库存
+}
+
+enum MRPType {
+  MRP_TYPE_UNSPECIFIED = 0;
+  MRP_TYPE_DEMAND_DRIVEN = 1;         // PD - MRP
+  MRP_TYPE_CONSUMPTION_BASED = 2;     // VB - 消耗驱动
+  MRP_TYPE_NO_PLANNING = 3;           // ND - 无计划
+}
+
+enum AgreementType {
+  AGREEMENT_TYPE_UNSPECIFIED = 0;
+  AGREEMENT_TYPE_QUANTITY_CONTRACT = 1;   // MK - 数量合同
+  AGREEMENT_TYPE_VALUE_CONTRACT = 2;      // WK - 价值合同
+  AGREEMENT_TYPE_SCHEDULING_AGREEMENT = 3; // LPA - 计划协议
+}
+
+// ============================================================================
+// Material Master（物料主数据） - 基本视图
+// ============================================================================
+
+message Material {
+  string id = 1;
+  string tenant_id = 2;
+  string material_number = 3;           // 物料号（内部或外部编号）
+  string description = 4;               // 物料描述
+  string description_en = 5;            // 英文描述
+  MaterialTypeCode material_type = 6;   // 物料类型
+  string base_unit_of_measure = 7;      // 基本计量单位（如 EA, KG）
+  string material_group = 8;            // 物料组
+  string gross_weight = 9;              // 毛重
+  string net_weight = 10;               // 净重
+  string weight_unit = 11;              // 重量单位
+  bool batch_management_required = 12;  // 是否要求批次管理
+  bool serial_number_required = 13;     // 是否要求序列号
+  bool is_active = 20;
+  bool is_deleted = 21;                 // 逻辑删除标记
+
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateMaterialRequest {
+  string tenant_id = 1;
+  string material_number = 2; // 如果为空，系统生成内部编号
+  string description = 3;
+  string description_en = 4;
+  MaterialTypeCode material_type = 5;
+  string base_unit_of_measure = 6;
+  string material_group = 7;
+  string gross_weight = 8;
+  string net_weight = 9;
+  string weight_unit = 10;
+  bool batch_management_required = 11;
+  bool serial_number_required = 12;
+  string created_by = 100;
+}
+
+message CreateMaterialResponse {
+  Material material = 1;
+}
+
+message UpdateMaterialRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  Material material = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+
+message UpdateMaterialResponse {
+  Material material = 1;
+}
+
+message GetMaterialRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string material_number = 3;
+  }
+}
+
+message GetMaterialResponse {
+  Material material = 1;
+}
+
+message ListMaterialsRequest {
+  string tenant_id = 1;
+  MaterialTypeCode material_type = 2;
+  string material_group = 3;
+  string search_term = 4;
+  killer.common.v1.PageRequest pagination = 5;
+}
+
+message ListMaterialsResponse {
+  repeated Material materials = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+message DeleteMaterialRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  string deleted_by = 100;
+}
+
+message DeleteMaterialResponse {
+  Material material = 1;
+}
+
+// ============================================================================
+// Material Plant View（物料工厂视图） - 会计、仓库、MRP等
+// ============================================================================
+
+message MaterialPlantView {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3;
+  string plant_code = 4;
+
+  // 会计视图
+  string valuation_class = 5;
+  PriceControl price_control = 6;
+  killer.common.v1.Money standard_price = 7;
+  killer.common.v1.Money moving_average_price = 8;
+
+  // 仓库视图
+  string storage_bin = 9; // 默认存储仓位
+  bool negative_stock_allowed = 10; // 允许负库存
+
+  // MRP视图
+  MRPType mrp_type = 11;
+  string procurement_type = 12; // E 自制, F 外购
+  int32 lot_size = 13; // 批量大小
+  int32 minimum_lot_size = 14;
+  int32 maximum_lot_size = 15;
+  int32 safety_stock = 16;
+  int32 reorder_point = 17;
+
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message ExtendMaterialToPlantRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+  // 会计字段
+  string valuation_class = 4;
+  PriceControl price_control = 5;
+  killer.common.v1.Money standard_price = 6;
+  // 仓库字段
+  string storage_bin = 7;
+  bool negative_stock_allowed = 8;
+  // MRP字段
+  MRPType mrp_type = 9;
+  string procurement_type = 10;
+  int32 lot_size = 11;
+  int32 minimum_lot_size = 12;
+  int32 maximum_lot_size = 13;
+  int32 safety_stock = 14;
+  int32 reorder_point = 15;
+  string created_by = 100;
+}
+
+message ExtendMaterialToPlantResponse {
+  MaterialPlantView plant_view = 1;
+}
+
+message GetMaterialPlantViewRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+}
+
+message GetMaterialPlantViewResponse {
+  MaterialPlantView plant_view = 1;
+}
+
+// 类似地，为PurchOrg视图定义
+message MaterialPurchOrgView {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3;
+  string purch_org_code = 4;
+  string purch_group = 5; // 采购组
+  int32 min_order_qty = 6; // 最小订单量
+  int32 delivery_tolerance = 7; // 交货容差
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message ExtendMaterialToPurchOrgRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string purch_org_code = 3;
+  string purch_group = 4;
+  int32 min_order_qty = 5;
+  int32 delivery_tolerance = 6;
+  string created_by = 100;
+}
+
+message ExtendMaterialToPurchOrgResponse {
+  MaterialPurchOrgView purch_org_view = 1;
+}
+
+message GetMaterialPurchOrgViewRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string purch_org_code = 3;
+}
+
+message GetMaterialPurchOrgViewResponse {
+  MaterialPurchOrgView purch_org_view = 1;
+}
+
+// SalesOrg视图
+message MaterialSalesOrgView {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3;
+  string sales_org_code = 4;
+  string dist_channel = 5; // 分销渠道
+  string sales_unit = 6; // 销售单位
+  string tax_category = 7; // 税分类
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message ExtendMaterialToSalesOrgRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string sales_org_code = 3;
+  string dist_channel = 4;
+  string sales_unit = 5;
+  string tax_category = 6;
+  string created_by = 100;
+}
+
+message ExtendMaterialToSalesOrgResponse {
+  MaterialSalesOrgView sales_org_view = 1;
+}
+
+message GetMaterialSalesOrgViewRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string sales_org_code = 3;
+}
+
+message GetMaterialSalesOrgViewResponse {
+  MaterialSalesOrgView sales_org_view = 1;
+}
+
+// ============================================================================
+// Material MRP View（物料 MRP 视图）
+// ============================================================================
+
+message MaterialMRPView {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3;
+  string plant_code = 4;
+
+  // MRP 控制参数
+  MRPType mrp_type = 5;
+  string mrp_controller = 6;           // MRP 控制员
+  string procurement_type = 7;         // E 自制, F 外购
+  int32 lot_size = 8;                  // 批量大小
+  int32 minimum_lot_size = 9;
+  int32 maximum_lot_size = 10;
+  int32 safety_stock = 11;             // 安全库存
+  int32 reorder_point = 12;            // 再订货点
+  int32 planned_delivery_time = 13;    // 计划交货时间（天）
+  int32 gr_processing_time = 14;       // 收货处理时间（天）
+  string availability_check = 15;      // 可用性检查组
+
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message ExtendMaterialToMRPRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+  MRPType mrp_type = 4;
+  string mrp_controller = 5;
+  string procurement_type = 6;
+  int32 lot_size = 7;
+  int32 minimum_lot_size = 8;
+  int32 maximum_lot_size = 9;
+  int32 safety_stock = 10;
+  int32 reorder_point = 11;
+  int32 planned_delivery_time = 12;
+  int32 gr_processing_time = 13;
+  string availability_check = 14;
+  string created_by = 100;
+}
+
+message ExtendMaterialToMRPResponse {
+  MaterialMRPView mrp_view = 1;
+}
+
+message GetMaterialMRPViewRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+}
+
+message GetMaterialMRPViewResponse {
+  MaterialMRPView mrp_view = 1;
+}
+
+// ============================================================================
+// Material Type（物料类型）
+// ============================================================================
+
+message MaterialType {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3;                     // 如 "ROH", "FERT"
+  string name = 4;                     // 物料类型名称
+  string description = 5;              // 描述
+  MaterialTypeCode type_code = 6;      // 类型代码
+  bool quantity_update_active = 7;     // 数量更新激活
+  bool value_update_active = 8;        // 价值更新激活
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateMaterialTypeRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  MaterialTypeCode type_code = 5;
+  bool quantity_update_active = 6;
+  bool value_update_active = 7;
+  string created_by = 100;
+}
+
+message CreateMaterialTypeResponse {
+  MaterialType material_type = 1;
+}
+
+message GetMaterialTypeRequest {
+  string tenant_id = 1;
+  string code = 2;
+}
+
+message GetMaterialTypeResponse {
+  MaterialType material_type = 1;
+}
+
+message ListMaterialTypesRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+}
+
+message ListMaterialTypesResponse {
+  repeated MaterialType material_types = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Material Group（物料组）
+// ============================================================================
+
+message MaterialGroup {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3;                     // 如 "001", "002"
+  string name = 4;                     // 物料组名称
+  string description = 5;              // 描述
+  string parent_group = 6;             // 父物料组（支持层级）
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateMaterialGroupRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  string parent_group = 5;
+  string created_by = 100;
+}
+
+message CreateMaterialGroupResponse {
+  MaterialGroup material_group = 1;
+}
+
+message GetMaterialGroupRequest {
+  string tenant_id = 1;
+  string code = 2;
+}
+
+message GetMaterialGroupResponse {
+  MaterialGroup material_group = 1;
+}
+
+message ListMaterialGroupsRequest {
+  string tenant_id = 1;
+  string parent_group = 2;
+  killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListMaterialGroupsResponse {
+  repeated MaterialGroup material_groups = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Valuation Class（评估类）
+// ============================================================================
+
+message ValuationClass {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3;                     // 如 "3000", "7920"
+  string name = 4;                     // 评估类名称
+  string description = 5;              // 描述
+  string gl_account = 6;               // 关联的总账科目
+  MaterialTypeCode material_type = 7;  // 适用的物料类型
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateValuationClassRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  string gl_account = 5;
+  MaterialTypeCode material_type = 6;
+  string created_by = 100;
+}
+
+message CreateValuationClassResponse {
+  ValuationClass valuation_class = 1;
+}
+
+message GetValuationClassRequest {
+  string tenant_id = 1;
+  string code = 2;
+}
+
+message GetValuationClassResponse {
+  ValuationClass valuation_class = 1;
+}
+
+message ListValuationClassesRequest {
+  string tenant_id = 1;
+  MaterialTypeCode material_type = 2;
+  killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListValuationClassesResponse {
+  repeated ValuationClass valuation_classes = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Purchasing Organization（采购组织）
+// ============================================================================
+
+message PurchasingOrganization {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 如 "1000"
+  string name = 4;
+  string company_code = 5;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreatePurchasingOrganizationRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string company_code = 4;
+  string created_by = 100;
+}
+
+message CreatePurchasingOrganizationResponse {
+  PurchasingOrganization purch_org = 1;
+}
+
+message GetPurchasingOrganizationRequest {
+  string tenant_id = 1;
+  string code = 2;
+}
+
+message GetPurchasingOrganizationResponse {
+  PurchasingOrganization purch_org = 1;
+}
+
+message ListPurchasingOrganizationsRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListPurchasingOrganizationsResponse {
+  repeated PurchasingOrganization purch_orgs = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Purchasing Group（采购组）
+// ============================================================================
+
+message PurchasingGroup {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3; // 如 "001"
+  string name = 4;
+  string description = 5;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreatePurchasingGroupRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  string created_by = 100;
+}
+
+message CreatePurchasingGroupResponse {
+  PurchasingGroup purch_group = 1;
+}
+
+message GetPurchasingGroupRequest {
+  string tenant_id = 1;
+  string code = 2;
+}
+
+message GetPurchasingGroupResponse {
+  PurchasingGroup purch_group = 1;
+}
+
+message ListPurchasingGroupsRequest {
+  string tenant_id = 1;
+  killer.common.v1.PageRequest pagination = 2;
+}
+
+message ListPurchasingGroupsResponse {
+  repeated PurchasingGroup purch_groups = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Plant（工厂）
+// ============================================================================
+
+message Plant {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3;                     // 如 "1000"
+  string name = 4;                     // 工厂名称
+  string description = 5;              // 描述
+  string company_code = 6;             // 所属公司代码
+  killer.common.v1.Address address = 7; // 工厂地址
+  string country = 8;                  // 国家
+  string language = 9;                 // 语言
+  string currency = 10;                // 本位币
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreatePlantRequest {
+  string tenant_id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  string company_code = 5;
+  killer.common.v1.Address address = 6;
+  string country = 7;
+  string language = 8;
+  string currency = 9;
+  string created_by = 100;
+}
+
+message CreatePlantResponse {
+  Plant plant = 1;
+}
+
+message GetPlantRequest {
+  string tenant_id = 1;
+  string code = 2;
+}
+
+message GetPlantResponse {
+  Plant plant = 1;
+}
+
+message ListPlantsRequest {
+  string tenant_id = 1;
+  string company_code = 2;
+  killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListPlantsResponse {
+  repeated Plant plants = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Storage Location（存储地点）
+// ============================================================================
+
+message StorageLocation {
+  string id = 1;
+  string tenant_id = 2;
+  string plant_code = 3;               // 所属工厂
+  string code = 4;                     // 如 "0001"
+  string name = 5;                     // 存储地点名称
+  string description = 6;              // 描述
+  killer.common.v1.Address address = 7; // 地址
+  bool is_active = 8;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateStorageLocationRequest {
+  string tenant_id = 1;
+  string plant_code = 2;
+  string code = 3;
+  string name = 4;
+  string description = 5;
+  killer.common.v1.Address address = 6;
+  string created_by = 100;
+}
+
+message CreateStorageLocationResponse {
+  StorageLocation storage_location = 1;
+}
+
+message GetStorageLocationRequest {
+  string tenant_id = 1;
+  string plant_code = 2;
+  string code = 3;
+}
+
+message GetStorageLocationResponse {
+  StorageLocation storage_location = 1;
+}
+
+message ListStorageLocationsRequest {
+  string tenant_id = 1;
+  string plant_code = 2;
+  killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListStorageLocationsResponse {
+  repeated StorageLocation storage_locations = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Vendor Master（供应商主数据）
+// ============================================================================
+
+message Vendor {
+  string id = 1;
+  string tenant_id = 2;
+  string vendor_number = 3; // 供应商号
+  string name = 4;
+  string name2 = 5;
+  killer.common.v1.Address address = 6;
+  string country = 7;
+  string tax_number = 8;
+  string payment_terms = 9;
+  string recon_account = 10; // 统驭科目
+  bool is_active = 11;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateVendorRequest {
+  string tenant_id = 1;
+  string vendor_number = 2;
+  string name = 3;
+  string name2 = 4;
+  killer.common.v1.Address address = 5;
+  string country = 6;
+  string tax_number = 7;
+  string payment_terms = 8;
+  string recon_account = 9;
+  string created_by = 100;
+}
+
+message CreateVendorResponse {
+  Vendor vendor = 1;
+}
+
+message UpdateVendorRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  Vendor vendor = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+
+message UpdateVendorResponse {
+  Vendor vendor = 1;
+}
+
+message GetVendorRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string vendor_number = 3;
+  }
+}
+
+message GetVendorResponse {
+  Vendor vendor = 1;
+}
+
+message ListVendorsRequest {
+  string tenant_id = 1;
+  string search_term = 2;
+  killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListVendorsResponse {
+  repeated Vendor vendors = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Purchase Requisition（采购申请）
+// ============================================================================
+
+enum PRStatus {
+  PR_STATUS_UNSPECIFIED = 0;
+  PR_STATUS_CREATED = 1;
+  PR_STATUS_APPROVED = 2;
+  PR_STATUS_REJECTED = 3;
+  PR_STATUS_RELEASED = 4;
+}
+
+message PurchaseRequisition {
+  string id = 1;
+  string tenant_id = 2;
+  string pr_number = 3;
+  string pr_type = 4; // 如 "NB" 标准
+  repeated PRItem items = 5;
+  PRStatus status = 6;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message PRItem {
+  int32 item_number = 1;
+  string material_id = 2;
+  double quantity = 3;
+  string unit = 4;
+  google.protobuf.Timestamp delivery_date = 5;
+  string plant_code = 6;
+  string storage_location = 7;
+  string purch_group = 8;
+  string description = 9;
+}
+
+message CreatePurchaseRequisitionRequest {
+  string tenant_id = 1;
+  string pr_type = 2;
+  repeated PRItem items = 3;
+  string created_by = 100;
+}
+
+message CreatePurchaseRequisitionResponse {
+  PurchaseRequisition pr = 1;
+}
+
+message ApprovePurchaseRequisitionRequest {
+  string tenant_id = 1;
+  string pr_id = 2;
+  string approver = 100;
+}
+
+message ApprovePurchaseRequisitionResponse {
+  PurchaseRequisition pr = 1;
+}
+
+message GetPurchaseRequisitionRequest {
+  string tenant_id = 1;
+  string pr_number = 2;
+}
+
+message GetPurchaseRequisitionResponse {
+  PurchaseRequisition pr = 1;
+}
+
+message ListPurchaseRequisitionsRequest {
+  string tenant_id = 1;
+  PRStatus status = 2;
+  killer.common.v1.PageRequest pagination = 3;
+}
+
+message ListPurchaseRequisitionsResponse {
+  repeated PurchaseRequisition prs = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Purchase Order（采购订单）
+// ============================================================================
+
+enum POStatus {
+  PO_STATUS_UNSPECIFIED = 0;
+  PO_STATUS_CREATED = 1;
+  PO_STATUS_RELEASED = 2;
+  PO_STATUS_COMPLETED = 3;
+}
+
+message PurchaseOrder {
+  string id = 1;
+  string tenant_id = 2;
+  string po_number = 3;
+  string po_type = 4; // 如 "NB" 标准
+  string vendor_id = 5;
+  string purch_org = 6;
+  string purch_group = 7;
+  repeated POItem items = 8;
+  POStatus status = 9;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message POItem {
+  int32 item_number = 1;
+  string material_id = 2;
+  double quantity = 3;
+  string unit = 4;
+  killer.common.v1.Money net_price = 5;
+  google.protobuf.Timestamp delivery_date = 6;
+  string plant_code = 7;
+  string storage_location = 8;
+}
+
+message CreatePurchaseOrderRequest {
+  string tenant_id = 1;
+  string po_type = 2;
+  string vendor_id = 3;
+  string purch_org = 4;
+  string purch_group = 5;
+  repeated POItem items = 6;
+  string created_by = 100;
+}
+
+message CreatePurchaseOrderResponse {
+  PurchaseOrder po = 1;
+}
+
+message ConfirmPurchaseOrderRequest {
+  string tenant_id = 1;
+  string po_id = 2;
+  string confirmed_by = 100;
+}
+
+message ConfirmPurchaseOrderResponse {
+  PurchaseOrder po = 1;
+}
+
+message GetPurchaseOrderRequest {
+  string tenant_id = 1;
+  string po_number = 2;
+}
+
+message GetPurchaseOrderResponse {
+  PurchaseOrder po = 1;
+}
+
+message ListPurchaseOrdersRequest {
+  string tenant_id = 1;
+  string vendor_id = 2;
+  POStatus status = 3;
+  killer.common.v1.PageRequest pagination = 4;
+}
+
+message ListPurchaseOrdersResponse {
+  repeated PurchaseOrder pos = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Goods Receipt（收货）
+// ============================================================================
+
+message PostGoodsReceiptRequest {
+  string tenant_id = 1;
+  string po_id = 2;
+  repeated GoodsReceiptItem items = 3; // 指定每个PO项的收货数量
+  google.protobuf.Timestamp receipt_date = 4;
+  string posted_by = 100;
+}
+
+message GoodsReceiptItem {
+  int32 po_item_number = 1;
+  double received_quantity = 2;
+  StockType stock_type = 3; // 如质检库存
+}
+
+message PostGoodsReceiptResponse {
+  GoodsMovement movement = 1; // 生成的101移动
+  killer.financial.v1.AccountingDocument accounting_document = 2;
+}
+
+message ReverseGoodsReceiptRequest {
+  string tenant_id = 1;
+  string movement_id = 2; // 收货的移动ID
+  string reversed_by = 100;
+}
+
+message ReverseGoodsReceiptResponse {
+  GoodsMovement reversal_movement = 1;
+}
+
+// ============================================================================
+// Invoice Verification（发票核验）
+// ============================================================================
+
+message InvoiceVerification {
+  string id = 1;
+  string tenant_id = 2;
+  string invoice_number = 3; // 供应商发票号
+  string po_id = 4;
+  killer.common.v1.Money invoice_amount = 5;
+  google.protobuf.Timestamp invoice_date = 6;
+  string status = 7; // "PARKED", "POSTED"
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateInvoiceVerificationRequest {
+  string tenant_id = 1;
+  string invoice_number = 2;
+  string po_id = 3;
+  killer.common.v1.Money invoice_amount = 4;
+  google.protobuf.Timestamp invoice_date = 5;
+  string created_by = 100;
+}
+
+message CreateInvoiceVerificationResponse {
+  InvoiceVerification invoice = 1;
+}
+
+message PostInvoiceVerificationRequest {
+  string tenant_id = 1;
+  string invoice_id = 2;
+  string posted_by = 100;
+}
+
+message PostInvoiceVerificationResponse {
+  InvoiceVerification invoice = 1;
+  killer.financial.v1.AccountingDocument accounting_document = 2;
+}
+
+// ============================================================================
+// Outline Agreement（合同/协议）
+// ============================================================================
+
+message OutlineAgreement {
+  string id = 1;
+  string tenant_id = 2;
+  string agreement_number = 3;
+  AgreementType agreement_type = 4;
+  string vendor_id = 5;
+  string purch_org = 6;
+  repeated AgreementItem items = 7;
+  google.protobuf.Timestamp valid_from = 8;
+  google.protobuf.Timestamp valid_to = 9;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message AgreementItem {
+  int32 item_number = 1;
+  string material_id = 2;
+  double target_quantity = 3; // 目标数量（数量合同）
+  killer.common.v1.Money target_value = 4; // 目标价值（价值合同）
+  killer.common.v1.Money net_price = 5;
+}
+
+message CreateOutlineAgreementRequest {
+  string tenant_id = 1;
+  AgreementType agreement_type = 2;
+  string vendor_id = 3;
+  string purch_org = 4;
+  repeated AgreementItem items = 5;
+  google.protobuf.Timestamp valid_from = 6;
+  google.protobuf.Timestamp valid_to = 7;
+  string created_by = 100;
+}
+
+message CreateOutlineAgreementResponse {
+  OutlineAgreement agreement = 1;
+}
+
+message GetOutlineAgreementRequest {
+  string tenant_id = 1;
+  string agreement_number = 2;
+}
+
+message GetOutlineAgreementResponse {
+  OutlineAgreement agreement = 1;
+}
+
+message ListOutlineAgreementsRequest {
+  string tenant_id = 1;
+  string vendor_id = 2;
+  AgreementType agreement_type = 3;
+  killer.common.v1.PageRequest pagination = 4;
+}
+
+message ListOutlineAgreementsResponse {
+  repeated OutlineAgreement agreements = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Goods Movement（库存移动） - 添加批次支持
+// ============================================================================
+
+message GoodsMovement {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3;
+  string plant_code = 4;
+  string storage_location = 5;
+  MovementType movement_type = 6;
+  double quantity = 7;
+  string unit_of_measure = 8;
+  killer.common.v1.Money amount_local = 9;
+  google.protobuf.Timestamp movement_date = 10;
+  string document_number = 11;
+  int32 fiscal_year = 12;
+  string reference_document = 13;
+  string batch_number = 14; // 批次号
+  StockType stock_type = 15; // 库存类型
+  string posted_by = 16;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message PostGoodsMovementRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+  string storage_location = 4;
+  MovementType movement_type = 5;
+  double quantity = 6;
+  string unit_of_measure = 7;
+  google.protobuf.Timestamp movement_date = 8;
+  string reference_document = 9;
+  string batch_number = 10;
+  StockType stock_type = 11;
+  string posted_by = 100;
+}
+
+message PostGoodsMovementResponse {
+  GoodsMovement movement = 1;
+  repeated killer.financial.v1.AccountingDocument accounting_documents = 2;
+}
+
+// 其他方法保持原样
+
+// ============================================================================
+// Batch（批次）
+// ============================================================================
+
+message Batch {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3;
+  string plant_code = 4;
+  string batch_number = 5;
+  google.protobuf.Timestamp production_date = 6;
+  google.protobuf.Timestamp shelf_life_expiration = 7;
+  repeated BatchCharacteristic characteristics = 8;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message BatchCharacteristic {
+  string char_name = 1; // 如 "COLOR", "PH_VALUE"
+  string value = 2;
+}
+
+message CreateBatchRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+  string batch_number = 4;
+  google.protobuf.Timestamp production_date = 5;
+  google.protobuf.Timestamp shelf_life_expiration = 6;
+  repeated BatchCharacteristic characteristics = 7;
+  string created_by = 100;
+}
+
+message CreateBatchResponse {
+  Batch batch = 1;
+}
+
+message GetBatchRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+  string batch_number = 4;
+}
+
+message GetBatchResponse {
+  Batch batch = 1;
+}
+
+message ListBatchesRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+  killer.common.v1.PageRequest pagination = 4;
+}
+
+message ListBatchesResponse {
+  repeated Batch batches = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Physical Inventory（物理库存盘点）
+// ============================================================================
+
+enum PIDocStatus {
+  PI_DOC_STATUS_UNSPECIFIED = 0;
+  PI_DOC_STATUS_CREATED = 1;
+  PI_DOC_STATUS_COUNTED = 2;
+  PI_DOC_STATUS_POSTED = 3;
+}
+
+message PhysicalInventoryDocument {
+  string id = 1;
+  string tenant_id = 2;
+  string pi_number = 3;
+  string plant_code = 4;
+  string storage_location = 5;
+  repeated PIItem items = 6;
+  PIDocStatus status = 7;
+  google.protobuf.Timestamp count_date = 8;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message PIItem {
+  int32 item_number = 1;
+  string material_id = 2;
+  double book_quantity = 3; // 系统库存
+  double counted_quantity = 4; // 盘点数量
+  double difference = 5;
+  string batch_number = 6;
+}
+
+message CreatePhysicalInventoryDocumentRequest {
+  string tenant_id = 1;
+  string plant_code = 2;
+  string storage_location = 3;
+  repeated string material_ids = 4; // 要盘点的物料列表
+  string created_by = 100;
+}
+
+message CreatePhysicalInventoryDocumentResponse {
+  PhysicalInventoryDocument pi_doc = 1;
+}
+
+message PostPhysicalInventoryCountRequest {
+  string tenant_id = 1;
+  string pi_id = 2;
+  repeated PIItemCount counts = 3;
+  string posted_by = 100;
+}
+
+message PIItemCount {
+  int32 item_number = 1;
+  double counted_quantity = 2;
+}
+
+message PostPhysicalInventoryCountResponse {
+  PhysicalInventoryDocument pi_doc = 1;
+  repeated GoodsMovement adjustments = 2; // 差异过账
+}
+
+message GetPhysicalInventoryDocumentRequest {
+  string tenant_id = 1;
+  string pi_number = 2;
+}
+
+message GetPhysicalInventoryDocumentResponse {
+  PhysicalInventoryDocument pi_doc = 1;
+}
+
+// ============================================================================
+// Purchase Info Record（采购信息记录）
+// ============================================================================
+
+message PurchaseInfoRecord {
+  string id = 1;
+  string tenant_id = 2;
+  string info_record_number = 3;      // 信息记录编号
+  string vendor_id = 4;               // 供应商
+  string material_id = 5;             // 物料
+  string purch_org = 6;               // 采购组织
+  string plant_code = 7;              // 工厂（可选）
+  killer.common.v1.Money net_price = 8; // 净价
+  string price_unit = 9;              // 价格单位
+  string currency = 10;               // 货币
+  google.protobuf.Timestamp valid_from = 11; // 有效期从
+  google.protobuf.Timestamp valid_to = 12;   // 有效期至
+  int32 planned_delivery_time = 13;   // 计划交货时间（天）
+  int32 minimum_order_quantity = 14;  // 最小订单量
+  string payment_terms = 15;          // 付款条件
+  string incoterms = 16;              // 国际贸易术语
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreatePurchaseInfoRecordRequest {
+  string tenant_id = 1;
+  string vendor_id = 2;
+  string material_id = 3;
+  string purch_org = 4;
+  string plant_code = 5;
+  killer.common.v1.Money net_price = 6;
+  string price_unit = 7;
+  string currency = 8;
+  google.protobuf.Timestamp valid_from = 9;
+  google.protobuf.Timestamp valid_to = 10;
+  int32 planned_delivery_time = 11;
+  int32 minimum_order_quantity = 12;
+  string payment_terms = 13;
+  string incoterms = 14;
+  string created_by = 100;
+}
+
+message CreatePurchaseInfoRecordResponse {
+  PurchaseInfoRecord info_record = 1;
+}
+
+message UpdatePurchaseInfoRecordRequest {
+  string tenant_id = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  PurchaseInfoRecord info_record = 4;
+  google.protobuf.FieldMask update_mask = 5;
+  string updated_by = 100;
+}
+
+message UpdatePurchaseInfoRecordResponse {
+  PurchaseInfoRecord info_record = 1;
+}
+
+message GetPurchaseInfoRecordRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string info_record_number = 3;
+  }
+}
+
+message GetPurchaseInfoRecordResponse {
+  PurchaseInfoRecord info_record = 1;
+}
+
+message ListPurchaseInfoRecordsRequest {
+  string tenant_id = 1;
+  string vendor_id = 2;
+  string material_id = 3;
+  string purch_org = 4;
+  killer.common.v1.PageRequest pagination = 5;
+}
+
+message ListPurchaseInfoRecordsResponse {
+  repeated PurchaseInfoRecord info_records = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Source List（来源列表）
+// ============================================================================
+
+message SourceList {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3;             // 物料
+  string plant_code = 4;              // 工厂
+  string vendor_id = 5;               // 供应商
+  string agreement_id = 6;            // 合同/协议（可选）
+  string source_type = 7;             // 来源类型：V-供应商, C-合同
+  google.protobuf.Timestamp valid_from = 8; // 有效期从
+  google.protobuf.Timestamp valid_to = 9;   // 有效期至
+  bool is_blocked = 10;               // 是否冻结
+  bool is_fixed_vendor = 11;          // 固定供应商
+  int32 priority = 12;                // 优先级
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateSourceListRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+  string vendor_id = 4;
+  string agreement_id = 5;
+  string source_type = 6;
+  google.protobuf.Timestamp valid_from = 7;
+  google.protobuf.Timestamp valid_to = 8;
+  bool is_fixed_vendor = 9;
+  int32 priority = 10;
+  string created_by = 100;
+}
+
+message CreateSourceListResponse {
+  SourceList source_list = 1;
+}
+
+message GetSourceListRequest {
+  string tenant_id = 1;
+  string id = 2;
+}
+
+message GetSourceListResponse {
+  SourceList source_list = 1;
+}
+
+message ListSourceListsRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+  string vendor_id = 4;
+  killer.common.v1.PageRequest pagination = 5;
+}
+
+message ListSourceListsResponse {
+  repeated SourceList source_lists = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+message MaterialStock {
+  string material_id = 1;
+  string material_number = 2;
+  string plant_code = 3;
+  string storage_location = 4;
+  repeated StockByType stocks = 5;
+  string unit_of_measure = 6;
+}
+
+message StockByType {
+  StockType stock_type = 1;
+  double quantity = 2;
+  string batch_number = 3; // 如果适用
+}
+
+message GetMaterialStockRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+  string storage_location = 4;
+  bool include_batches = 5;
+}
+
+message GetMaterialStockResponse {
+  MaterialStock stock = 1;
+}
+
+// ============================================================================
+// Material Valuation（物料估值）
+// ============================================================================
+
+message MaterialValuation {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3;
+  string plant_code = 4;
+  string valuation_type = 5;          // 评估类型（可选）
+  killer.common.v1.Money standard_price = 6;     // 标准价
+  killer.common.v1.Money moving_average_price = 7; // 移动平均价
+  double total_stock = 8;             // 总库存数量
+  killer.common.v1.Money total_value = 9;        // 总价值
+  PriceControl price_control = 10;    // 价格控制
+  google.protobuf.Timestamp valuation_date = 11; // 估值日期
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message GetMaterialValuationRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+  string valuation_type = 4;          // 可选
+}
+
+message GetMaterialValuationResponse {
+  MaterialValuation valuation = 1;
+}
+
+message RunMaterialValuationRequest {
+  string tenant_id = 1;
+  string plant_code = 2;              // 可选，为空则全部工厂
+  repeated string material_ids = 3;   // 可选，为空则全部物料
+  google.protobuf.Timestamp valuation_date = 4;
+  string executed_by = 100;
+}
+
+message RunMaterialValuationResponse {
+  repeated MaterialValuation valuations = 1;
+  int32 materials_processed = 2;
+  int32 materials_updated = 3;
+}
+
+// ============================================================================
+// Goods Movement - Additional Messages（库存移动 - 补充消息）
+// ============================================================================
+
+message ReverseGoodsMovementRequest {
+  string tenant_id = 1;
+  string movement_id = 2;             // 要冲销的移动ID
+  string reason_code = 3;             // 冲销原因代码
+  string reversed_by = 100;
+}
+
+message ReverseGoodsMovementResponse {
+  GoodsMovement reversal_movement = 1;
+  killer.financial.v1.AccountingDocument accounting_document = 2;
+}
+
+message ListGoodsMovementsRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+  string storage_location = 4;
+  MovementType movement_type = 5;
+  google.protobuf.Timestamp from_date = 6;
+  google.protobuf.Timestamp to_date = 7;
+  killer.common.v1.PageRequest pagination = 8;
+}
+
+message ListGoodsMovementsResponse {
+  repeated GoodsMovement movements = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Vendor Evaluation（供应商评估）
+// ============================================================================
+
+message VendorEvaluation {
+  string id = 1;
+  string tenant_id = 2;
+  string vendor_id = 3;
+  int32 fiscal_year = 4;
+  double quality_score = 5;
+  double delivery_score = 6;
+  double price_score = 7;
+  double overall_score = 8;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message EvaluateVendorRequest {
+  string tenant_id = 1;
+  string vendor_id = 2;
+  int32 fiscal_year = 3;
+  string executed_by = 100;
+}
+
+message EvaluateVendorResponse {
+  VendorEvaluation evaluation = 1;
+}
+
+message GetVendorEvaluationRequest {
+  string tenant_id = 1;
+  string vendor_id = 2;
+  int32 fiscal_year = 3;
+}
+
+message GetVendorEvaluationResponse {
+  VendorEvaluation evaluation = 1;
+}
+
+// ============================================================================
+// RFQ / Quotation（询价/报价）
+// ============================================================================
+
+enum RFQStatus {
+  RFQ_STATUS_UNSPECIFIED = 0;
+  RFQ_STATUS_CREATED = 1;
+  RFQ_STATUS_SUBMITTED = 2;
+  RFQ_STATUS_QUOTED = 3;
+  RFQ_STATUS_COMPARED = 4;
+  RFQ_STATUS_COMPLETED = 5;
+}
+
+message RFQ {
+  string id = 1;
+  string tenant_id = 2;
+  string rfq_number = 3;
+  repeated RFQItem items = 4;
+  repeated string vendor_ids = 5;
+  google.protobuf.Timestamp deadline = 6;
+  RFQStatus status = 7;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message RFQItem {
+  int32 item_number = 1;
+  string material_id = 2;
+  double quantity = 3;
+  string unit = 4;
+  google.protobuf.Timestamp delivery_date = 5;
+}
+
+message CreateRFQRequest {
+  string tenant_id = 1;
+  repeated RFQItem items = 2;
+  google.protobuf.Timestamp deadline = 3;
+  string created_by = 100;
+}
+
+message CreateRFQResponse {
+  RFQ rfq = 1;
+}
+
+message SubmitRFQToVendorsRequest {
+  string tenant_id = 1;
+  string rfq_id = 2;
+  repeated string vendor_ids = 3;
+  string submitted_by = 100;
+}
+
+message SubmitRFQToVendorsResponse {
+  RFQ rfq = 1;
+}
+
+message Quotation {
+  string id = 1;
+  string tenant_id = 2;
+  string rfq_id = 3;
+  string vendor_id = 4;
+  repeated QuotationItem items = 5;
+  killer.common.v1.Money total_amount = 6;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message QuotationItem {
+  int32 item_number = 1;
+  killer.common.v1.Money net_price = 2;
+  string conditions = 3; // 报价条件
+}
+
+message CreateQuotationRequest {
+  string tenant_id = 1;
+  string rfq_id = 2;
+  string vendor_id = 3;
+  repeated QuotationItem items = 4;
+  string created_by = 100;
+}
+
+message CreateQuotationResponse {
+  Quotation quotation = 1;
+}
+
+message CompareQuotationsRequest {
+  string tenant_id = 1;
+  string rfq_id = 2;
+}
+
+message QuotationComparison {
+  repeated Quotation quotations = 1;
+  repeated PriceComparison per_item_comparison = 2;
+}
+
+message PriceComparison {
+  int32 item_number = 1;
+  repeated VendorPrice vendor_prices = 2;
+}
+
+message VendorPrice {
+  string vendor_id = 1;
+  killer.common.v1.Money price = 2;
+}
+
+message CompareQuotationsResponse {
+  QuotationComparison comparison = 1;
+}
+
+message GetRFQRequest {
+  string tenant_id = 1;
+  string rfq_number = 2;
+}
+
+message GetRFQResponse {
+  RFQ rfq = 1;
+}
+
+message ListRFQsRequest {
+  string tenant_id = 1;
+  RFQStatus status = 2;
+  google.protobuf.Timestamp from_date = 3;
+  google.protobuf.Timestamp to_date = 4;
+  killer.common.v1.PageRequest pagination = 5;
+}
+
+message ListRFQsResponse {
+  repeated RFQ rfqs = 1;
+  killer.common.v1.PageResponse pagination = 2;
+}
+
+// ============================================================================
+// Stock Transport Order（库存转移订单）
+// ============================================================================
+
+message StockTransportOrder {
+  string id = 1;
+  string tenant_id = 2;
+  string sto_number = 3;
+  string supplying_plant = 4;
+  string receiving_plant = 5;
+  repeated STOItem items = 6;
+  string delivery_type = 7; // 如 NLCC 公司间
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message STOItem {
+  int32 item_number = 1;
+  string material_id = 2;
+  double quantity = 3;
+}
+
+message CreateStockTransportOrderRequest {
+  string tenant_id = 1;
+  string supplying_plant = 2;
+  string receiving_plant = 3;
+  repeated STOItem items = 4;
+  string created_by = 100;
+}
+
+message CreateStockTransportOrderResponse {
+  StockTransportOrder sto = 1;
+}
+
+message PostSTOOutboundDeliveryRequest {
+  string tenant_id = 1;
+  string sto_id = 2;
+  string posted_by = 100;
+}
+
+message PostSTOOutboundDeliveryResponse {
+  GoodsMovement issue_movement = 1; // 351
+}
+
+message PostSTOGoodsIssueRequest {
+  string tenant_id = 1;
+  string sto_id = 2;
+  string posted_by = 100;
+}
+
+message PostSTOGoodsIssueResponse {
+  GoodsMovement issue_movement = 1;
+  killer.financial.v1.AccountingDocument accounting_document = 2;
+}
+
+message PostSTOGoodsReceiptRequest {
+  string tenant_id = 1;
+  string sto_id = 2;
+  string posted_by = 100;
+}
+
+message PostSTOGoodsReceiptResponse {
+  GoodsMovement receipt_movement = 1; // 101
+  killer.financial.v1.AccountingDocument accounting_document = 2;
+}
+
+// ============================================================================
+// Subcontracting（子合同/外协加工）
+// ============================================================================
+
+message SubcontractingPO {
+  string id = 1;
+  string tenant_id = 2;
+  string po_number = 3;
+  string vendor_id = 4;
+  repeated SubcontractingComponent components = 5; // 提供给供应商的组件
+  string finished_material_id = 6;
+  double finished_quantity = 7;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message SubcontractingComponent {
+  int32 item_number = 1;
+  string material_id = 2;
+  double quantity = 3;
+}
+
+message CreateSubcontractingPORequest {
+  string tenant_id = 1;
+  string vendor_id = 2;
+  string finished_material_id = 3;
+  double finished_quantity = 4;
+  repeated SubcontractingComponent components = 5;
+  string created_by = 100;
+}
+
+message CreateSubcontractingPOResponse {
+  SubcontractingPO po = 1;
+}
+
+message ProvideComponentsToSubcontractorRequest {
+  string tenant_id = 1;
+  string po_id = 2;
+  string posted_by = 100;
+}
+
+message ProvideComponentsToSubcontractorResponse {
+  repeated GoodsMovement component_movements = 1; // 541
+}
+
+message ReceiveSubcontractedMaterialRequest {
+  string tenant_id = 1;
+  string po_id = 2;
+  double received_quantity = 3;
+  string posted_by = 100;
+}
+
+message ReceiveSubcontractedMaterialResponse {
+  GoodsMovement receipt_movement = 1; // 101
+  killer.financial.v1.AccountingDocument accounting_document = 2;
+}
+
+// ============================================================================
+// Consignment（寄售）
+// ============================================================================
+
+message PostConsignmentSettlementRequest {
+  string tenant_id = 1;
+  string vendor_id = 2;
+  string plant_code = 3;
+  google.protobuf.Timestamp settlement_date = 4;
+  string executed_by = 100;
+}
+
+message PostConsignmentSettlementResponse {
+  repeated GoodsMovement settlement_movements = 1; // 411 K → 201 K
+  killer.financial.v1.AccountingDocument accounting_document = 2;
+}
+
+message GetConsignmentStockRequest {
+  string tenant_id = 1;
+  string vendor_id = 2;
+  string plant_code = 3;
+}
+
+message GetConsignmentStockResponse {
+  repeated MaterialStock consignment_stocks = 1; // 特殊库存 K
+}
+
+// ============================================================================
+// Service Procurement（服务采购）
+// ============================================================================
+
+message ServicePO {
+  string id = 1;
+  string tenant_id = 2;
+  string po_number = 3;
+  string vendor_id = 4;
+  repeated ServicePOLine lines = 5;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message ServicePOLine {
+  int32 line_number = 1;
+  string service_number = 2; // 服务主数据
+  string description = 3;
+  double quantity = 4;
+  killer.common.v1.Money amount = 5;
+}
+
+message CreateServicePORequest {
+  string tenant_id = 1;
+  string vendor_id = 2;
+  repeated ServicePOLine lines = 3;
+  string created_by = 100;
+}
+
+message CreateServicePOResponse {
+  ServicePO po = 1;
+}
+
+message ServiceEntrySheet {
+  string id = 1;
+  string tenant_id = 2;
+  string ses_number = 3;
+  string po_id = 4;
+  repeated ServiceEntryLine lines = 5;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message ServiceEntryLine {
+  int32 po_line_number = 1;
+  double accepted_quantity = 2;
+}
+
+message CreateServiceEntrySheetRequest {
+  string tenant_id = 1;
+  string po_id = 2;
+  repeated ServiceEntryLine lines = 3;
+  string created_by = 100;
+}
+
+message CreateServiceEntrySheetResponse {
+  ServiceEntrySheet ses = 1;
+}
+
+message AcceptServiceEntrySheetRequest {
+  string tenant_id = 1;
+  string ses_id = 2;
+  string accepted_by = 100;
+}
+
+message AcceptServiceEntrySheetResponse {
+  ServiceEntrySheet ses = 1;
+  killer.financial.v1.AccountingDocument accounting_document = 2;
+}
+
+// ============================================================================
+// Alternative Unit of Measure（单位转换）
+// ============================================================================
+
+message UnitOfMeasureConversion {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3;
+  string from_unit = 4;
+  string to_unit = 5;
+  double numerator = 6;   // 分子
+  double denominator = 7; // 分母 (e.g., 1 BOX = 12 EA → 12/1)
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateUnitOfMeasureConversionRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string from_unit = 3;
+  string to_unit = 4;
+  double numerator = 5;
+  double denominator = 6;
+  string created_by = 100;
+}
+
+message CreateUnitOfMeasureConversionResponse {
+  UnitOfMeasureConversion conversion = 1;
+}
+
+message GetUnitOfMeasureConversionsRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+}
+
+message GetUnitOfMeasureConversionsResponse {
+  repeated UnitOfMeasureConversion conversions = 1;
+}
+
+// ============================================================================
+// Serial Number Management（序列号）
+// ============================================================================
+
+message SerialNumber {
+  string id = 1;
+  string tenant_id = 2;
+  string material_id = 3;
+  string serial_number = 4;
+  string status = 5; // "IN_STOCK", "INSTALLED", "SCRAPPED"
+  string equipment_id = 6; // 如安装到设备
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message AssignSerialNumbersRequest {
+  string tenant_id = 1;
+  string movement_id = 2; // 收货移动ID
+  repeated string serial_numbers = 3;
+  string assigned_by = 100;
+}
+
+message AssignSerialNumbersResponse {
+  repeated SerialNumber serial_numbers = 1;
+}
+
+message GetSerialNumberHistoryRequest {
+  string tenant_id = 1;
+  string serial_number = 2;
+}
+
+message GetSerialNumberHistoryResponse {
+  SerialNumber serial_number = 1;
+  repeated GoodsMovement history = 2;
+}
+
+// ============================================================================
+// Reservation（预留）
+// ============================================================================
+
+message Reservation {
+  string id = 1;
+  string tenant_id = 2;
+  string reservation_number = 3;
+  string material_id = 4;
+  string plant_code = 5;
+  double reserved_quantity = 6;
+  string requirement_type = 7; // 如 "PROD" 生产订单
+  string requirement_id = 8;   // 如生产订单ID
+  google.protobuf.Timestamp requirement_date = 9;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message CreateReservationRequest {
+  string tenant_id = 1;
+  string material_id = 2;
+  string plant_code = 3;
+  double quantity = 4;
+  string requirement_type = 5;
+  string requirement_id = 6;
+  google.protobuf.Timestamp requirement_date = 7;
+  string created_by = 100;
+}
+
+message CreateReservationResponse {
+  Reservation reservation = 1;
+}
+
+message GetReservationRequest {
+  string tenant_id = 1;
+  oneof identifier {
+    string id = 2;
+    string reservation_number = 3;
+  }
+}
+
+message GetReservationResponse {
+  Reservation reservation = 1;
+}
+
+// ============================================================================
+// Release Strategy（释放策略）
+// ============================================================================
+
+message ReleaseStrategy {
+  string id = 1;
+  string tenant_id = 2;
+  string document_type = 3; // "PR" or "PO"
+  string strategy_id = 4;
+  repeated ReleaseCode codes = 5; // 释放代码顺序
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message ReleaseCode {
+  string code = 1;
+  string role = 2; // 审批角色
+  killer.common.v1.Money threshold = 3; // 金额阈值
+}
+
+message CreateReleaseStrategyRequest {
+  string tenant_id = 1;
+  string document_type = 2;
+  string strategy_id = 3;
+  repeated ReleaseCode codes = 4;
+  string created_by = 100;
+}
+
+message CreateReleaseStrategyResponse {
+  ReleaseStrategy strategy = 1;
+}
+
+message ReleaseDocumentRequest {
+  string tenant_id = 1;
+  string document_type = 2; // "PR" or "PO"
+  string document_id = 3;
+  string release_code = 4;
+  string released_by = 100;
+}
+
+message ReleaseDocumentResponse {
+  bool fully_released = 1;
+}
+
+// ============================================================================
+// Number Range Configuration（编号范围）
+// ============================================================================
+
+enum NumberRangeObject {
+  NR_OBJECT_UNSPECIFIED = 0;
+  NR_OBJECT_PR = 1;        // 采购申请
+  NR_OBJECT_PO = 2;        // 采购订单
+  NR_OBJECT_RFQ = 3;       // 询价
+  NR_OBJECT_GOODS_MOVEMENT = 4;
+  NR_OBJECT_PHYSICAL_INVENTORY = 5;
+}
+
+message NumberRangeConfig {
+  string id = 1;
+  string tenant_id = 2;
+  NumberRangeObject object = 3;
+  string company_code = 4; // 可选
+  string subobject = 5;    // 如 PO 类型
+  int32 fiscal_year = 6;   // 可选年度相关
+  string from_number = 7;
+  string to_number = 8;
+  string current_number = 9;
+  bool external_allowed = 10;
+  killer.common.v1.AuditInfo audit = 100;
+  int64 version = 101;
+}
+
+message ConfigureNumberRangeRequest {
+  string tenant_id = 1;
+  NumberRangeObject object = 2;
+  string company_code = 3;
+  string subobject = 4;
+  int32 fiscal_year = 5;
+  string from_number = 6;
+  string to_number = 7;
+  bool external_allowed = 8;
+  string configured_by = 100;
+}
+
+message ConfigureNumberRangeResponse {
+  NumberRangeConfig config = 1;
 }
