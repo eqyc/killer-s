@@ -1,4 +1,4 @@
-FROM rust:1.92
+FROM rust:1.93
 # 提前创建用户
 RUN groupadd -g 1000 rust \
     && useradd -u 1000 -g rust -s /bin/bash -m rust

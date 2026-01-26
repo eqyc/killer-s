@@ -2,7 +2,7 @@
 # 需要 build 参数: BIN_NAME (例如: api-gateway, crm-service)
 
 # 1. Planner 阶段
-FROM rust:1.92-slim-bookworm AS planner
+FROM rust:1.93-slim-bookworm AS planner
 USER root
 WORKDIR /app
 RUN cargo install cargo-chef
@@ -10,7 +10,7 @@ COPY . .
 RUN cargo chef prepare --recipe-path recipe.json
 
 # 2. Cacher 阶段
-FROM rust:1.92-slim-bookworm AS cacher
+FROM rust:1.93-slim-bookworm AS cacher
 USER root
 WORKDIR /app
 RUN cargo install cargo-chef
@@ -18,7 +18,7 @@ COPY --from=planner /app/recipe.json recipe.json
 RUN cargo chef cook --release --recipe-path recipe.json
 
 # 3. Builder 阶段
-FROM rust:1.92-slim-bookworm AS builder
+FROM rust:1.93-slim-bookworm AS builder
 USER root
 WORKDIR /app
 COPY --from=cacher /app/target target
